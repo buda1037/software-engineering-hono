@@ -1,12 +1,12 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { serve } from '@hono/node-server';
 import { existsSync, readFileSync } from 'node:fs';
-import { createSecureServer } from 'node:http2';
 import { app } from './app.mts';
-
+import { createSecureServer } from 'node:http2';
 import { loadConfig } from './config.mts';
+import { serve } from '@hono/node-server';
+
 const { port, allowHTTP1, key, cert } = loadConfig();
 
 if (!existsSync(key) || !existsSync(cert)) {
