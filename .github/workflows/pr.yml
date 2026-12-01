@@ -1,0 +1,22 @@
+# Copyright (C) 2026 - present The software-engineering-hono authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  check-title:
+    name: Check PR title
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+          grep -Eq "^($types)(\([a-z0-9._/-]+\))?!?: [^ ]" <<< "$PR_TITLE" ||
+            { echo "::error::Use a title like 'feat: add student search'."; exit 1; }
