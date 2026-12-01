@@ -1,0 +1,7 @@
+[server]
+port = 3000
+allow_http1 = false
+
+[tls]
+key = ".tls/key.pem"
+certificate = ".tls/certificate.crt"
