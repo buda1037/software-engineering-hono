@@ -1,0 +1,46 @@
+' Copyright (C) 2026 - present The software-engineering-hono authors
+' SPDX-License-Identifier: GPL-3.0-or-later
+
+@startuml ER Diagramm
+
+hide circle
+skinparam linetype ortho
+
+entity "Student" {
+  * id: integer <<PK, generated>>
+  --
+  * matriculation_number: text <<unique>>
+    username: text <<unique>>
+  * first_name: text
+  * last_name: text
+    gender: Gender
+  * date_of_birth: date
+  * email: text <<unique>>
+  * study_program: StudyProgram
+  * enrollment_date: date
+}
+
+entity "Address" {
+  * id: integer <<PK, generated>>
+  --
+  * **student_id**: integer <<FK, unique>>
+  * street: text
+  * house_number: text
+  * postal_code: text
+  * city: text
+}
+
+entity "ExamResult" {
+  * id: integer <<PK, generated>>
+  --
+  * **student_id**: integer <<FK>>
+  * module: text
+  * grade: numeric(2, 1)
+  * ects: integer
+  * exam_date: date
+}
+
+Student ||..|| Address : address
+Student ||..o{ ExamResult : exam_results
+
+@enduml
