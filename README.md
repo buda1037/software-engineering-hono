@@ -82,6 +82,26 @@ updates. They match the course example. A Hono upgrade needs a compatibility
 check with `@hono/node-server` and the HTTPS endpoint. A TypeScript upgrade
 needs a check of the compiler settings and type-aware Oxlint rules.
 
+### OWASP Dependency-Check
+
+Install the course Dependency-Check CLI and run `pnpm install --frozen-lockfile`.
+The script uses the CLI and its shared data directory under `C:/Zimmermann`
+on Windows or `/Zimmermann` on Linux and macOS.
+
+For an NVD update, create a local `.dependency-check.properties` file at the
+repository root and set `nvd.api.key` to your own NVD API key. Git ignores
+that file.
+
+```sh
+pnpm run dependency-check
+```
+
+Open `.dependency-check-report/dependency-check-report.html` to review the
+results. Git ignores the report directory. Update affected packages or
+record why a finding does not apply. If the course database has already
+been downloaded, `pnpm run dependency-check --cached` skips the database
+update. The pnpm audit analyzer can still contact the npm registry.
+
 ## Code conventions
 
 Use `.mts` for TypeScript modules and keep application setup in `src/app.mts`

@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import process from 'node:process';
 
 const coursePath = process.platform === 'win32' ? 'C:/Zimmermann' : '/Zimmermann';
 const extension = process.platform === 'win32' ? 'bat' : 'sh';
 const scanner = `${coursePath}/dependency-check/bin/dependency-check.${extension}`;
+
+const reportDirectory = '.dependency-check-report';
+mkdirSync(reportDirectory, { recursive: true });
 
 const options = [
     '--project software-engineering-hono',
@@ -16,7 +19,7 @@ const options = [
     '--scan "node_modules/.pnpm/**/package.json"',
     '--format HTML',
     '--format JSON',
-    '--out .dependency-check-report',
+    '--out ' + reportDirectory,
     `--data "${coursePath}/dependency-check-data"`,
     '--disableOssIndex',
 ];
