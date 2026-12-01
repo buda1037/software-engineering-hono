@@ -1,0 +1,76 @@
+# Software Engineering with Hono
+
+A Hono and TypeScript API for the Software Engineering project. The current
+server returns `{"msg":"Hello World"}` at `GET /`.
+
+## Prerequisites
+
+- Git and VS Code with the recommended workspace extensions
+- Node.js 26.13.0 or a newer release in the 26.x series
+- pnpm 12.23.0, as specified in `package.json`
+- OpenSSL 3 for generating a local development certificate
+
+## Set up the project
+
+```sh
+git clone https://github.com/buda1037/software-engineering-hono.git
+cd software-engineering-hono
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
+```
+
+Open the repository folder in VS Code. The Extensions view lists the workspace
+recommendations under `@recommended`. Oxc formats TypeScript files on save.
+
+## Generate a local certificate
+
+```sh
+pnpm run tls:generate
+```
+
+The command creates a self-signed certificate for `localhost` and `127.0.0.1`
+in `.tls/`. Git ignores this directory. Each developer generates their own
+certificate and private key once.
+
+The script looks for `openssl` on your PATH. If Git for Windows provides
+OpenSSL and PowerShell cannot find it, set `OPENSSL` to the executable from
+your Git installation before running the command:
+
+```powershell
+$env:OPENSSL = 'C:\Program Files\Git\usr\bin\openssl.exe'
+pnpm run tls:generate
+```
+
+## Run the server
+
+```sh
+pnpm start
+```
+
+Open <https://localhost:3000/> and accept the browser warning for the
+self-signed local certificate. The response is `{"msg":"Hello World"}`.
+Stop the server with Ctrl+C. Use `pnpm dev` to restart automatically on
+TypeScript changes.
+
+The server uses HTTP/2 and TLS 1.3. Edit `config.toml` to change the port,
+TLS paths, or HTTP/1.1 support. Relative TLS paths are resolved from the
+directory containing `config.toml`. Restart the server after changing it.
+
+## Development checks
+
+| Command              | Purpose                         |
+| -------------------- | ------------------------------- |
+| `pnpm run fmt`       | Format project files with Oxfmt |
+| `pnpm run fmt:check` | Check formatting                |
+| `pnpm run lint`      | Check code with Oxlint          |
+| `pnpm run tsc`       | Check TypeScript types          |
+| `pnpm test`          | Run the Vitest tests            |
+
+## Code conventions
+
+Use `.mts` for TypeScript modules and keep application setup in `src/app.mts`
+separate from server startup in `src/index.mts`. Tests use the `.test.mts`
+suffix. Follow the shared EditorConfig and Oxfmt settings. Work on a branch
+and open a pull request with a Conventional Commits title such as
+`docs: document local setup`.
