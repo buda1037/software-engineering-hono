@@ -17,3 +17,7 @@ password.txt
 
 # Local SonarScanner output
 .scannerwork/
+
+# Local OWASP Dependency-Check configuration and reports
+/.dependency-check.properties
+/.dependency-check-report/
