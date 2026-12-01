@@ -1,0 +1,8 @@
+node_modules
+
+# Secrets (logs can contain passwords and tokens)
+.env
+key.pem
+*.key
+password.txt
+*.log

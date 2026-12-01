@@ -1,0 +1,14 @@
+{
+  "extends": [
+    "@tsconfig/strictest/tsconfig",
+    "@tsconfig/node26/tsconfig",
+    "@tsconfig/node-ts"
+  ],
+  "include": ["src/**/*", "test/**/*"],
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext"],
+    "types": ["node"],
+    "noEmit": true
+  }
+}
