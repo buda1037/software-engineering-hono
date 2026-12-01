@@ -67,6 +67,21 @@ directory containing `config.toml`. Restart the server after changing it.
 | `pnpm run tsc`       | Check TypeScript types          |
 | `pnpm test`          | Run the Vitest tests            |
 
+## Dependency checks
+
+Run `pnpm outdated` before updating dependencies. It shows which packages
+have newer versions. Review the changes, update the packages you need, and
+run the development checks before opening a pull request.
+
+Run `pnpm audit --prod` after changing production dependencies or when a
+security advisory is reported. CI runs the same command and fails if it
+finds a known vulnerability in the production dependency tree.
+
+Keep Hono at `5.0.0-rc.0` and TypeScript at `7.1.0-beta` during routine
+updates. They match the course example. A Hono upgrade needs a compatibility
+check with `@hono/node-server` and the HTTPS endpoint. A TypeScript upgrade
+needs a check of the compiler settings and type-aware Oxlint rules.
+
 ## Code conventions
 
 Use `.mts` for TypeScript modules and keep application setup in `src/app.mts`
