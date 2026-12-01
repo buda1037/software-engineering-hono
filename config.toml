@@ -5,3 +5,9 @@ allow_http1 = false
 [tls]
 key = ".tls/key.pem"
 certificate = ".tls/certificate.crt"
+
+[log]
+dir = "./log"
+file = "server.log"
+level = "debug"
+pretty = true
