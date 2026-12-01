@@ -74,3 +74,7 @@ separate from server startup in `src/index.mts`. Tests use the `.test.mts`
 suffix. Follow the shared EditorConfig and Oxfmt settings. Work on a branch
 and open a pull request with a Conventional Commits title such as
 `docs: document local setup`.
+
+## SonarQube
+
+See the [local SonarQube setup](extras/compose/sonarqube/README.md) to start the container and analyze the project.

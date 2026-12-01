@@ -14,3 +14,6 @@ password.txt
 
 # Local development TLS files
 /.tls/
+
+# Local SonarScanner output
+.scannerwork/
