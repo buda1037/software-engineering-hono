@@ -11,6 +11,8 @@ fresh instance, sign in with the initial admin account and change its
 password when prompted. Create a local project with the key
 `software-engineering-hono` and generate a project analysis token.
 
+The scanner uses the course installation under `C:/Zimmermann/sonar-scanner`
+(on Windows) or `/Zimmermann/sonar-scanner` (on Linux/macOS).
 Provide the token in the current PowerShell session and run the scanner:
 
 ```powershell

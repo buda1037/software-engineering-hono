@@ -11,7 +11,7 @@
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
-    "sonar": "sonar-scanner-npm",
+    "sonar": "node scripts/sonar-scanner.mts",
     "tsc": "tsc"
   },
   "dependencies": {
@@ -21,7 +21,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@sonar/scan": "5.1.0",
     "@tsconfig/node-ts": "23.6.5",
     "@tsconfig/node26": "26.0.2",
     "@tsconfig/strictest": "2.0.9",
