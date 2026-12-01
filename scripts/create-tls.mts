@@ -1,8 +1,8 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, rmdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const directory = '.tls';
@@ -19,8 +19,9 @@ try {
 }
 
 try {
+    const { OPENSSL: openssl } = process.env;
     execFileSync(
-        process.env.OPENSSL ?? 'openssl',
+        openssl ?? 'openssl',
         [
             'req',
             '-x509',

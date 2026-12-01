@@ -4,7 +4,7 @@
     "@tsconfig/node26/tsconfig",
     "@tsconfig/node-ts"
   ],
-  "include": ["src/**/*", "test/**/*"],
+  "include": ["src/**/*", "test/**/*", "scripts/**/*.mts"],
   "compilerOptions": {
     "target": "esnext",
     "lib": ["esnext"],
