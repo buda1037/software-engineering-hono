@@ -12,6 +12,7 @@
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "sonar": "node scripts/sonar-scanner.mts",
+    "dependency-check": "node scripts/dependency-check.mts",
     "tsc": "tsc"
   },
   "dependencies": {

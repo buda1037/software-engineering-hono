@@ -1,0 +1,32 @@
+// Copyright (C) 2026 - present The software-engineering-hono authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import process from 'node:process';
+
+const coursePath = process.platform === 'win32' ? 'C:/Zimmermann' : '/Zimmermann';
+const extension = process.platform === 'win32' ? 'bat' : 'sh';
+const scanner = `${coursePath}/dependency-check/bin/dependency-check.${extension}`;
+
+const options = [
+    '--project software-engineering-hono',
+    '--scan pnpm-lock.yaml',
+    '--scan package.json',
+    '--scan "node_modules/.pnpm/**/package.json"',
+    '--format HTML',
+    '--format JSON',
+    '--out .dependency-check-report',
+    `--data "${coursePath}/dependency-check-data"`,
+    '--disableOssIndex',
+];
+
+if (existsSync('.dependency-check.properties')) {
+    options.push('--propertyfile .dependency-check.properties');
+}
+
+if (process.argv.includes('--cached')) {
+    options.push('--noupdate');
+}
+
+execSync(`"${scanner}" ${options.join(' ')}`, { stdio: 'inherit' });
