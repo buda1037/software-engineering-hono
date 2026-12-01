@@ -24,6 +24,12 @@ const options = [
     '--disableOssIndex',
 ];
 
+if (process.platform === 'win32') {
+    // The Java scanner needs the full path to the pnpm launcher on Windows.
+    const [pnpm] = execSync('where.exe pnpm.cmd', { encoding: 'utf8' }).trim().split(/\r?\n/u);
+    options.push(`--pnpm "${pnpm}"`);
+}
+
 if (existsSync('.dependency-check.properties')) {
     options.push('--propertyfile .dependency-check.properties');
 }
