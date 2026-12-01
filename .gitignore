@@ -6,3 +6,8 @@ key.pem
 *.key
 password.txt
 *.log
+
+# Share workspace settings and keep personal editor files local.
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/settings.json
