@@ -4,10 +4,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { app } from './app.mts';
 import { createSecureServer } from 'node:http2';
-import { loadConfig } from './config.mts';
+import { config } from './config.mts';
+import { getLogger } from './logger/logger.mts';
 import { serve } from '@hono/node-server';
 
-const { port, allowHTTP1, key, cert } = loadConfig();
+const { port, allowHTTP1, key, cert } = config;
+const logger = getLogger('server');
 
 if (!existsSync(key) || !existsSync(cert)) {
     throw new Error('Missing local TLS files. Run pnpm run tls:generate first.');
@@ -26,6 +28,6 @@ serve(
         },
     },
     (info) => {
-        console.log(`Server running at https://localhost:${info.port}`);
+        logger.info(`Server running at https://localhost:${info.port}`);
     },
 );
