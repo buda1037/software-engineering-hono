@@ -11,3 +11,6 @@ password.txt
 /.vscode/*
 !/.vscode/extensions.json
 !/.vscode/settings.json
+
+# Local development TLS files
+/.tls/
