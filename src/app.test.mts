@@ -71,9 +71,22 @@ describe('Security headers and CORS', () => {
         expect(response.headers.get('Access-Control-Allow-Methods')).toBe(
             'GET,HEAD,POST,PUT,DELETE',
         );
-        expect(response.headers.get('Access-Control-Allow-Headers')).toBe(
-            'Accept,Content-Type,Authorization,If-Match,If-None-Match',
-        );
+        expect(response.headers.get('Access-Control-Allow-Headers')?.split(',')).toEqual([
+            'Origin',
+            'Accept',
+            'Content-Type',
+            'Authorization',
+            'Allow',
+            'Content-Length',
+            'Date',
+            'If-Match',
+            'If-None-Match',
+            'sec-fetch-mode',
+            'sec-fetch-site',
+            'sec-fetch-dest',
+        ]);
+        expect(response.headers.get('Access-Control-Max-Age')).toBe('86400');
+        expect(response.headers.get('Access-Control-Expose-Headers')?.split(',')).toContain('ETag');
     });
 
     test('omits CORS permission for an origin outside the list', async () => {
