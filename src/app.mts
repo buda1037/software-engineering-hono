@@ -9,6 +9,7 @@ import { config } from './config.mts';
 import { corsOptions } from './config/cors-options.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
+import { router } from './student/router/student-router.mts';
 
 export const app = new Hono();
 
@@ -20,4 +21,4 @@ if (config.log.level === 'debug') {
     app.use(responseTime, requestLogger);
 }
 
-app.get('/', (c) => c.json({ msg: 'Hello World' }));
+app.route('/rest', router);

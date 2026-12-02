@@ -1,7 +1,7 @@
 # Software Engineering with Hono
 
 A Hono and TypeScript API for the Software Engineering project. The current
-server returns `{"msg":"Hello World"}` at `GET /`.
+server returns sample students at `GET /rest`.
 
 ## Prerequisites
 
@@ -48,8 +48,8 @@ pnpm run tls:generate
 pnpm start
 ```
 
-Open <https://localhost:3000/> and accept the browser warning for the
-self-signed local certificate. The response is `{"msg":"Hello World"}`.
+Open <https://localhost:3000/rest> and accept the browser warning for the
+self-signed local certificate. The response is a JSON list of sample students.
 Stop the server with Ctrl+C. Use `pnpm dev` to restart automatically on
 TypeScript changes.
 
