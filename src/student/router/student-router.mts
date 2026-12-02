@@ -1,7 +1,10 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { findAll, findById } from '../service/student-service.mts';
+import { find, findById } from '../service/student-service.mts';
+import { createPage } from './page.mts';
+import { createPageable } from '../service/pageable.mts';
+import { searchParametersSchema } from '../service/search-parameters.mts';
 import { Hono } from 'hono';
 
 export const router = new Hono();
@@ -27,7 +30,27 @@ const acceptsJson = (accept: string): boolean => {
     return false;
 };
 
-router.get('/', (c) => c.json(findAll()));
+router.get('/', (c) => {
+    const { req } = c;
+    const accept = req.header('Accept') ?? '*/*';
+    if (!acceptsJson(accept)) {
+        return c.body(null, 406);
+    }
+
+    const { page, size, ...filters } = req.query();
+    const pageable = createPageable({ page, size });
+    const search = searchParametersSchema.safeParse(filters);
+    if (pageable === undefined || !search.success) {
+        return c.notFound();
+    }
+
+    const students = find(search.data, pageable);
+    if (students.content.length === 0) {
+        return c.notFound();
+    }
+
+    return c.json(createPage(students, pageable));
+});
 
 router.get('/:id', (c) => {
     const { req } = c;
