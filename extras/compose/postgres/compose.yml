@@ -1,0 +1,47 @@
+name: hono-postgres
+
+services:
+  postgres:
+    image: dhi.io/postgres:18.7-alpine3.23
+    entrypoint: ["/bin/sh", "/init/start-postgres.sh"]
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+    secrets:
+      - postgres_password
+      - student_password
+      - postgres_tls_key
+      - postgres_tls_certificate
+    volumes:
+      - pg_data:/var/lib/postgresql/18/data
+      - ./init:/init:ro
+    cap_drop: [ALL]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "--host=127.0.0.1",
+          "--dbname=postgres",
+          "--username=postgres",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+secrets:
+  postgres_password:
+    file: ./.local/password.txt
+  student_password:
+    file: ./.local/student-password.txt
+  postgres_tls_key:
+    file: ./.local/server.key
+  postgres_tls_certificate:
+    file: ./.local/server.crt
+
+volumes:
+  pg_data:
