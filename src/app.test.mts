@@ -6,6 +6,11 @@ import { app } from './app.mts';
 import { findAll } from './student/service/student-service.mts';
 import { gunzipSync } from 'node:zlib';
 
+const expectedPage = {
+    content: findAll(),
+    page: { size: 5, number: 0, totalElements: 2, totalPages: 1 },
+};
+
 describe('Hono app', () => {
     test('GET /rest returns the sample students', async () => {
         // given
@@ -17,7 +22,7 @@ describe('Hono app', () => {
         // then
         expect(response.status).toBe(200);
         expect(response.headers.has('Content-Encoding')).toBe(false);
-        await expect(response.json()).resolves.toStrictEqual(findAll());
+        await expect(response.json()).resolves.toStrictEqual(expectedPage);
     });
 
     test('GET /rest returns gzip when the client accepts it', async () => {
@@ -32,7 +37,7 @@ describe('Hono app', () => {
         expect(response.headers.get('Content-Encoding')).toBe('gzip');
 
         const body = await response.arrayBuffer();
-        expect(gunzipSync(new Uint8Array(body)).toString()).toBe(JSON.stringify(findAll()));
+        expect(gunzipSync(new Uint8Array(body)).toString()).toBe(JSON.stringify(expectedPage));
     });
 });
 

@@ -49,9 +49,13 @@ pnpm start
 ```
 
 Open <https://localhost:3000/rest> and accept the browser warning for the
-self-signed local certificate. The response is a JSON list of sample students.
+self-signed local certificate. The response contains the sample students in `content` and pagination details in `page`.
 Stop the server with Ctrl+C. Use `pnpm dev` to restart automatically on
 TypeScript changes.
+
+Use `last_name`, `email`, or `study_program` to filter the results. For example,
+`/rest?last_name=Muster&page=1&size=1` asks for the first page with one result.
+The URL counts pages from 1, and `page.number` in the JSON counts from 0.
 
 The server uses HTTP/2 and TLS 1.3. Edit `config.toml` to change the port,
 TLS paths, or HTTP/1.1 support. Relative TLS paths are resolved from the
