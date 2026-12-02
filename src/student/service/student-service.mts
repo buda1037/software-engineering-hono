@@ -3,6 +3,7 @@
 
 import { type Pageable } from './pageable.mts';
 import { type SearchParameters } from './search-parameters.mts';
+import { toStudentDto } from './student-dto.mts';
 
 const students = [
     {
@@ -50,7 +51,15 @@ const students = [
 
 export const findAll = () => students;
 
-export const findById = (id: number) => students.find((student) => student.id === id);
+export const findById = async (id: number) => {
+    const { db } = await import('../../config/db.mts');
+    const student = await db.query.studentTable.findFirst({
+        where: { id },
+        with: { address: true, examResults: true },
+    });
+
+    return student === undefined ? undefined : toStudentDto(student);
+};
 
 export const find = (search: SearchParameters, pageable: Pageable) => {
     const { last_name: lastName, email, study_program: studyProgram } = search;

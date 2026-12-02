@@ -52,7 +52,7 @@ router.get('/', (c) => {
     return c.json(createPage(students, pageable));
 });
 
-router.get('/:id', (c) => {
+router.get('/:id', async (c) => {
     const { req } = c;
     const accept = req.header('Accept') ?? '*/*';
     if (!acceptsJson(accept)) {
@@ -65,7 +65,7 @@ router.get('/:id', (c) => {
         return c.notFound();
     }
 
-    const student = findById(idNumber);
+    const student = await findById(idNumber);
     if (student === undefined) {
         return c.notFound();
     }

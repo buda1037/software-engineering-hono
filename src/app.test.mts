@@ -1,10 +1,16 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { app } from './app.mts';
 import { findAll } from './student/service/student-service.mts';
 import { gunzipSync } from 'node:zlib';
+
+const { findFirst } = vi.hoisted(() => ({ findFirst: vi.fn() }));
+
+vi.mock('./config/db.mts', () => ({
+    db: { query: { studentTable: { findFirst } } },
+}));
 
 const expectedPage = {
     content: findAll(),
@@ -114,6 +120,17 @@ describe('GET /rest/:id', () => {
     test('returns the student for a known ID', async () => {
         // given
         const path = '/rest/1';
+        findFirst.mockResolvedValueOnce({
+            id: 1,
+            firstName: 'Max',
+            address: {
+                street: 'Musterstraße',
+                houseNumber: '1a',
+                postalCode: '76133',
+                city: 'Karlsruhe',
+            },
+            examResults: [{ module: 'Datenbanken', grade: '2.0', ects: 5, examDate: '2026-07-24' }],
+        });
 
         // when
         const response = await app.request(path, { headers: { Accept: 'application/json' } });
@@ -121,7 +138,16 @@ describe('GET /rest/:id', () => {
         // then
         expect(response.status).toBe(200);
         expect(response.headers.get('Content-Type')).toContain('application/json');
-        await expect(response.json()).resolves.toMatchObject({ id: 1, first_name: 'Max' });
+        await expect(response.json()).resolves.toMatchObject({
+            id: 1,
+            first_name: 'Max',
+            address: { postal_code: '76133' },
+            exam_results: [{ grade: '2.0' }],
+        });
+        expect(findFirst).toHaveBeenCalledWith({
+            where: { id: 1 },
+            with: { address: true, examResults: true },
+        });
     });
 
     test.each(['999', '1abc'])('returns 404 for ID %s', async (id) => {
