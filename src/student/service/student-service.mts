@@ -1,6 +1,9 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { type Pageable } from './pageable.mts';
+import { type SearchParameters } from './search-parameters.mts';
+
 const students = [
     {
         id: 1,
@@ -48,3 +51,20 @@ const students = [
 export const findAll = () => students;
 
 export const findById = (id: number) => students.find((student) => student.id === id);
+
+export const find = (search: SearchParameters, pageable: Pageable) => {
+    const { last_name: lastName, email, study_program: studyProgram } = search;
+    const matches = students.filter(
+        (student) =>
+            (lastName === undefined ||
+                student.last_name.toLowerCase().includes(lastName.toLowerCase())) &&
+            (email === undefined || student.email === email) &&
+            (studyProgram === undefined || student.study_program === studyProgram),
+    );
+
+    const start = pageable.number * pageable.size;
+    return {
+        content: matches.slice(start, start + pageable.size),
+        totalElements: matches.length,
+    };
+};
