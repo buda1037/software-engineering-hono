@@ -1,7 +1,7 @@
 # Software Engineering with Hono
 
 A Hono and TypeScript API for the Software Engineering project. The current
-server returns sample students at `GET /rest`.
+server reads students from PostgreSQL at `GET /rest`.
 
 ## Prerequisites
 
@@ -42,6 +42,8 @@ $env:OPENSSL = 'C:\Program Files\Git\usr\bin\openssl.exe'
 pnpm run tls:generate
 ```
 
+Before starting the API, prepare the [local PostgreSQL database](extras/compose/postgres/README.md).
+
 ## Run the server
 
 ```sh
@@ -49,7 +51,7 @@ pnpm start
 ```
 
 Open <https://localhost:3000/rest> and accept the browser warning for the
-self-signed local certificate. The response contains the sample students in `content` and pagination details in `page`.
+self-signed local certificate. The response contains students in `content` and pagination details in `page`.
 Stop the server with Ctrl+C. Use `pnpm dev` to restart automatically on
 TypeScript changes.
 

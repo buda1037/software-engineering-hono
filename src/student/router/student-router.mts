@@ -30,7 +30,7 @@ const acceptsJson = (accept: string): boolean => {
     return false;
 };
 
-router.get('/', (c) => {
+router.get('/', async (c) => {
     const { req } = c;
     const accept = req.header('Accept') ?? '*/*';
     if (!acceptsJson(accept)) {
@@ -44,7 +44,7 @@ router.get('/', (c) => {
         return c.notFound();
     }
 
-    const students = find(search.data, pageable);
+    const students = await find(search.data, pageable);
     if (students.content.length === 0) {
         return c.notFound();
     }

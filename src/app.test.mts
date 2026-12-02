@@ -3,22 +3,33 @@
 
 import { describe, expect, test, vi } from 'vitest';
 import { app } from './app.mts';
-import { findAll } from './student/service/student-service.mts';
 import { gunzipSync } from 'node:zlib';
 
 const { findFirst } = vi.hoisted(() => ({ findFirst: vi.fn() }));
 
 vi.mock('./config/db.mts', () => ({
-    db: { query: { studentTable: { findFirst } } },
+    db: {
+        $count: vi.fn().mockResolvedValue(1),
+        query: {
+            studentTable: {
+                findFirst,
+                findMany: vi
+                    .fn()
+                    .mockResolvedValue([
+                        { id: 1, firstName: 'Max', address: null, examResults: [] },
+                    ]),
+            },
+        },
+    },
 }));
 
 const expectedPage = {
-    content: findAll(),
-    page: { size: 5, number: 0, totalElements: 2, totalPages: 1 },
+    content: [{ id: 1, first_name: 'Max', address: null, exam_results: [] }],
+    page: { size: 5, number: 0, totalElements: 1, totalPages: 1 },
 };
 
 describe('Hono app', () => {
-    test('GET /rest returns the sample students', async () => {
+    test('GET /rest returns students from the service', async () => {
         // given
         const path = '/rest';
 
