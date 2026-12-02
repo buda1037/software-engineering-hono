@@ -104,3 +104,43 @@ describe('Security headers and CORS', () => {
         expect(response.headers.has('Access-Control-Allow-Origin')).toBe(false);
     });
 });
+
+describe('GET /rest/:id', () => {
+    test('returns the student for a known ID', async () => {
+        // given
+        const path = '/rest/1';
+
+        // when
+        const response = await app.request(path, { headers: { Accept: 'application/json' } });
+
+        // then
+        expect(response.status).toBe(200);
+        expect(response.headers.get('Content-Type')).toContain('application/json');
+        await expect(response.json()).resolves.toMatchObject({ id: 1, first_name: 'Max' });
+    });
+
+    test.each(['999', '1abc'])('returns 404 for ID %s', async (id) => {
+        // given
+        const path = `/rest/${id}`;
+
+        // when
+        const response = await app.request(path);
+
+        // then
+        expect(response.status).toBe(404);
+    });
+
+    test.each(['text/html', 'application/json;q=0, */*;q=1'])(
+        'returns 406 for Accept: %s',
+        async (accept) => {
+            // given
+            const headers = { Accept: accept };
+
+            // when
+            const response = await app.request('/rest/1', { headers });
+
+            // then
+            expect(response.status).toBe(406);
+        },
+    );
+});

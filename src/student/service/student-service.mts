@@ -46,3 +46,5 @@ const students = [
 ];
 
 export const findAll = () => students;
+
+export const findById = (id: number) => students.find((student) => student.id === id);
