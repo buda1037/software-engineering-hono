@@ -21,4 +21,6 @@ SELECT to_regclass('student.student') IS NOT NULL AS initialized \gset
     RESET ROLE;
     \i /init/student/sql/copy-csv.sql
 \endif
+SET ROLE student;
+\i /init/student/sql/add-version.sql
 SQL
