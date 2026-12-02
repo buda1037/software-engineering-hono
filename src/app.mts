@@ -3,11 +3,16 @@
 
 import { Hono } from 'hono';
 import { compress } from 'hono/compress';
+import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
 import { config } from './config.mts';
+import { corsOptions } from './config/cors-options.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 
 export const app = new Hono();
+
+app.use(secureHeaders({ xFrameOptions: 'SAMEORIGIN', xXssProtection: false }), cors(corsOptions));
 
 app.use(compress({ encoding: 'gzip', threshold: 0 }));
 
