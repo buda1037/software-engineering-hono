@@ -11,3 +11,10 @@ dir = "./log"
 file = "server.log"
 level = "debug"
 pretty = true
+
+[db]
+host = "127.0.0.1"
+port = 5432
+user = "student"
+database = "student"
+cert = "extras/compose/postgres/.local/server.crt"

@@ -14,7 +14,16 @@ const logSchema = z.object({
     pretty: z.boolean(),
 });
 
+const dbSchema = z.object({
+    host: z.string().trim().min(1),
+    port: z.number().int().min(1).max(maxPort),
+    user: z.string().trim().min(1),
+    database: z.string().trim().min(1),
+    cert: z.string().trim().min(1),
+});
+
 const configSchema = z.object({
+    db: dbSchema,
     log: logSchema,
     server: z.object({
         port: z.number().int().min(1).max(maxPort),
@@ -32,11 +41,12 @@ type ServerConfig = {
     key: string;
     cert: string;
     log: z.infer<typeof logSchema>;
+    db: z.infer<typeof dbSchema>;
 };
 
 export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')): ServerConfig => {
     try {
-        const { server, tls, log } = configSchema.parse(parse(readFileSync(path, 'utf8')));
+        const { server, tls, log, db } = configSchema.parse(parse(readFileSync(path, 'utf8')));
         const directory = dirname(path);
 
         return {
@@ -45,6 +55,7 @@ export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')
             key: resolve(directory, tls.key),
             cert: resolve(directory, tls.certificate),
             log: { ...log, dir: resolve(directory, log.dir) },
+            db: { ...db, cert: resolve(directory, db.cert) },
         };
     } catch (error) {
         let reason = error instanceof Error ? error.message : String(error);

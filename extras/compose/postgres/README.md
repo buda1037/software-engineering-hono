@@ -31,3 +31,7 @@ and loads the three CSV files. An already initialized database keeps its data.
 Connect to `localhost:5432` with TLS, the database and username `student`, and
 the password from `.local/student-password.txt`. Use `.local/server.crt` as
 the trusted certificate.
+
+For the Hono server, copy the root `.env.example` to `.env` and set
+`DB_PASSWORD` to the password from `.local/student-password.txt`.
+The other connection settings are in the `[db]` section of `config.toml`.
