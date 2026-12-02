@@ -21,3 +21,6 @@ password.txt
 # Local OWASP Dependency-Check configuration and reports
 /.dependency-check.properties
 /.dependency-check-report/
+
+# Local PostgreSQL passwords and TLS files
+/extras/compose/postgres/.local/
