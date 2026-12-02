@@ -34,3 +34,72 @@ describe('Hono app', () => {
         expect(gunzipSync(new Uint8Array(body)).toString()).toBe('{"msg":"Hello World"}');
     });
 });
+
+// Security headers and CORS are applied before the routes.
+describe('Security headers and CORS', () => {
+    test('GET / includes the security headers', async () => {
+        // given
+        const path = '/';
+
+        // when
+        const response = await app.request(path);
+
+        // then
+        expect(response.headers.get('Strict-Transport-Security')).toMatch(/^max-age=\d+/u);
+        expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+        expect(response.headers.has('Content-Security-Policy')).toBe(false);
+        expect(response.headers.has('X-XSS-Protection')).toBe(false);
+    });
+
+    test('allows requests from the configured frontend origin', async () => {
+        // given
+        const origin = 'https://localhost:4200';
+
+        // when
+        const response = await app.request('/', {
+            method: 'OPTIONS',
+            headers: {
+                Origin: origin,
+                'Access-Control-Request-Method': 'GET',
+                'Access-Control-Request-Headers': 'Authorization',
+            },
+        });
+
+        // then
+        expect(response.status).toBe(204);
+        expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin);
+        expect(response.headers.get('Access-Control-Allow-Methods')).toBe(
+            'GET,HEAD,POST,PUT,DELETE',
+        );
+        expect(response.headers.get('Access-Control-Allow-Headers')?.split(',')).toEqual([
+            'Origin',
+            'Accept',
+            'Content-Type',
+            'Authorization',
+            'Allow',
+            'Content-Length',
+            'Date',
+            'If-Match',
+            'If-None-Match',
+            'sec-fetch-mode',
+            'sec-fetch-site',
+            'sec-fetch-dest',
+        ]);
+        expect(response.headers.get('Access-Control-Max-Age')).toBe('86400');
+        expect(response.headers.get('Access-Control-Expose-Headers')?.split(',')).toContain('ETag');
+    });
+
+    test('omits CORS permission for an origin outside the list', async () => {
+        // given
+        const origin = 'https://example.com';
+
+        // when
+        const response = await app.request('/', {
+            method: 'OPTIONS',
+            headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' },
+        });
+
+        // then
+        expect(response.headers.has('Access-Control-Allow-Origin')).toBe(false);
+    });
+});
