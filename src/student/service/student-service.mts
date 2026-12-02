@@ -3,68 +3,38 @@
 
 import { type Pageable } from './pageable.mts';
 import { type SearchParameters } from './search-parameters.mts';
+import { buildWhere } from './build-where.mts';
+import { studentTable } from '../../db/schema.mts';
+import { toStudentDto } from './student-dto.mts';
 
-const students = [
-    {
-        id: 1,
-        matriculation_number: '123456',
-        username: 'mamu1011',
-        first_name: 'Max',
-        last_name: 'Mustermann',
-        gender: 'MALE',
-        date_of_birth: '2004-05-17',
-        email: 'max.mustermann@example.com',
-        study_program: 'WIRTSCHAFTSINFORMATIK',
-        enrollment_date: '2024-10-01',
-        address: {
-            street: 'Musterstraße',
-            house_number: '1a',
-            postal_code: '76133',
-            city: 'Karlsruhe',
-        },
-        exam_results: [
-            { module: 'Software Engineering', grade: 1.3, ects: 5, exam_date: '2026-07-20' },
-            { module: 'Datenbanken', grade: 2, ects: 5, exam_date: '2026-07-24' },
-        ],
-    },
-    {
-        id: 2,
-        matriculation_number: '654321',
-        username: null,
-        first_name: 'Erika',
-        last_name: 'Musterfrau',
-        gender: 'FEMALE',
-        date_of_birth: '2003-08-12',
-        email: 'erika.musterfrau@example.com',
-        study_program: 'DATA_SCIENCE',
-        enrollment_date: '2023-10-01',
-        address: {
-            street: 'Beispielstraße',
-            house_number: '2',
-            postal_code: '76135',
-            city: 'Karlsruhe',
-        },
-        exam_results: [],
-    },
-];
+export const findById = async (id: number) => {
+    const { db } = await import('../../config/db.mts');
+    const student = await db.query.studentTable.findFirst({
+        where: { id },
+        with: { address: true, examResults: true },
+    });
 
-export const findAll = () => students;
+    return student === undefined ? undefined : toStudentDto(student);
+};
 
-export const findById = (id: number) => students.find((student) => student.id === id);
+export const find = async (search: SearchParameters, { number, size }: Pageable) => {
+    const { db } = await import('../../config/db.mts');
+    const totalElements = await db.$count(studentTable, buildWhere(search));
+    const offset = number * size;
+    if (offset >= totalElements) {
+        return { content: [], totalElements };
+    }
 
-export const find = (search: SearchParameters, pageable: Pageable) => {
-    const { last_name: lastName, email, study_program: studyProgram } = search;
-    const matches = students.filter(
-        (student) =>
-            (lastName === undefined ||
-                student.last_name.toLowerCase().includes(lastName.toLowerCase())) &&
-            (email === undefined || student.email === email) &&
-            (studyProgram === undefined || student.study_program === studyProgram),
-    );
+    const students = await db.query.studentTable.findMany({
+        where: { RAW: (table) => buildWhere(search, table) },
+        orderBy: { id: 'asc' },
+        offset,
+        limit: size,
+        with: { address: true, examResults: true },
+    });
 
-    const start = pageable.number * pageable.size;
     return {
-        content: matches.slice(start, start + pageable.size),
-        totalElements: matches.length,
+        content: students.map(toStudentDto),
+        totalElements,
     };
 };
