@@ -1,9 +1,51 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { findAll, findById } from '../service/student-service.mts';
 import { Hono } from 'hono';
-import { findAll } from '../service/student-service.mts';
 
 export const router = new Hono();
 
+const acceptsJson = (accept: string): boolean => {
+    const ranges = accept
+        .toLowerCase()
+        .split(',')
+        .map((range) => range.split(';'));
+
+    // A specific media type takes precedence over a wildcard.
+    for (const mediaType of ['application/json', 'application/*', '*/*']) {
+        const match = ranges.find(([type]) => type?.trim() === mediaType);
+        if (match !== undefined) {
+            const quality = match
+                .slice(1)
+                .map((part) => part.trim())
+                .find((part) => part.startsWith('q='));
+            return quality === undefined || Number(quality.slice(2)) > 0;
+        }
+    }
+
+    return false;
+};
+
 router.get('/', (c) => c.json(findAll()));
+
+router.get('/:id', (c) => {
+    const { req } = c;
+    const accept = req.header('Accept') ?? '*/*';
+    if (!acceptsJson(accept)) {
+        return c.body(null, 406);
+    }
+
+    const id = req.param('id');
+    const idNumber = Number(id);
+    if (!/^\d+$/u.test(id) || !Number.isSafeInteger(idNumber) || idNumber < 1) {
+        return c.notFound();
+    }
+
+    const student = findById(idNumber);
+    if (student === undefined) {
+        return c.notFound();
+    }
+
+    return c.json(student);
+});
