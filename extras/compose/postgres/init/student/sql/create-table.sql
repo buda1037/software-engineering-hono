@@ -1,8 +1,5 @@
 -- TEXT statt varchar(n): PostgreSQL speichert beide gleich, die Längen prüft die Anwendung.
 
--- https://www.postgresql.org/docs/current/manage-ag-tablespaces.html
-SET default_tablespace = studentspace;
-
 -- https://www.postgresql.org/docs/current/sql-createtable.html
 -- https://www.postgresql.org/docs/current/datatype.html
 -- https://www.postgresql.org/docs/current/sql-createtype.html
