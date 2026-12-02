@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Hono } from 'hono';
+import { config } from './config.mts';
+import { requestLogger } from './logger/request-logger.mts';
+import { responseTime } from './logger/response-time.mts';
 
 export const app = new Hono();
+
+if (config.log.level === 'debug') {
+    app.use(responseTime, requestLogger);
+}
 
 app.get('/', (c) => c.json({ msg: 'Hello World' }));
