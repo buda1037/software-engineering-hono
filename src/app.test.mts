@@ -3,12 +3,13 @@
 
 import { describe, expect, test } from 'vitest';
 import { app } from './app.mts';
+import { findAll } from './student/service/student-service.mts';
 import { gunzipSync } from 'node:zlib';
 
 describe('Hono app', () => {
-    test('GET / returns Hello World', async () => {
+    test('GET /rest returns the sample students', async () => {
         // given
-        const path = '/';
+        const path = '/rest';
 
         // when
         const response = await app.request(path);
@@ -16,30 +17,30 @@ describe('Hono app', () => {
         // then
         expect(response.status).toBe(200);
         expect(response.headers.has('Content-Encoding')).toBe(false);
-        await expect(response.json()).resolves.toStrictEqual({ msg: 'Hello World' });
+        await expect(response.json()).resolves.toStrictEqual(findAll());
     });
 
-    test('GET / returns gzip when the client accepts it', async () => {
+    test('GET /rest returns gzip when the client accepts it', async () => {
         // given
         const headers = { 'Accept-Encoding': 'gzip' };
 
         // when
-        const response = await app.request('/', { headers });
+        const response = await app.request('/rest', { headers });
 
         // then
         expect(response.status).toBe(200);
         expect(response.headers.get('Content-Encoding')).toBe('gzip');
 
         const body = await response.arrayBuffer();
-        expect(gunzipSync(new Uint8Array(body)).toString()).toBe('{"msg":"Hello World"}');
+        expect(gunzipSync(new Uint8Array(body)).toString()).toBe(JSON.stringify(findAll()));
     });
 });
 
 // Security headers and CORS are applied before the routes.
 describe('Security headers and CORS', () => {
-    test('GET / includes the security headers', async () => {
+    test('GET /rest includes the security headers', async () => {
         // given
-        const path = '/';
+        const path = '/rest';
 
         // when
         const response = await app.request(path);
@@ -56,7 +57,7 @@ describe('Security headers and CORS', () => {
         const origin = 'https://localhost:4200';
 
         // when
-        const response = await app.request('/', {
+        const response = await app.request('/rest', {
             method: 'OPTIONS',
             headers: {
                 Origin: origin,
@@ -94,7 +95,7 @@ describe('Security headers and CORS', () => {
         const origin = 'https://example.com';
 
         // when
-        const response = await app.request('/', {
+        const response = await app.request('/rest', {
             method: 'OPTIONS',
             headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' },
         });
