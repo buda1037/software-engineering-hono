@@ -7,7 +7,15 @@ import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const maxPort = 65535;
+const logSchema = z.object({
+    dir: z.string().trim().min(1),
+    file: z.string().trim().min(1),
+    level: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']),
+    pretty: z.boolean(),
+});
+
 const configSchema = z.object({
+    log: logSchema,
     server: z.object({
         port: z.number().int().min(1).max(maxPort),
         allow_http1: z.boolean(),
@@ -23,11 +31,12 @@ type ServerConfig = {
     allowHTTP1: boolean;
     key: string;
     cert: string;
+    log: z.infer<typeof logSchema>;
 };
 
 export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')): ServerConfig => {
     try {
-        const { server, tls } = configSchema.parse(parse(readFileSync(path, 'utf8')));
+        const { server, tls, log } = configSchema.parse(parse(readFileSync(path, 'utf8')));
         const directory = dirname(path);
 
         return {
@@ -35,6 +44,7 @@ export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')
             allowHTTP1: server.allow_http1,
             key: resolve(directory, tls.key),
             cert: resolve(directory, tls.certificate),
+            log: { ...log, dir: resolve(directory, log.dir) },
         };
     } catch (error) {
         let reason = error instanceof Error ? error.message : String(error);
@@ -49,3 +59,5 @@ export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')
         });
     }
 };
+
+export const config = loadConfig();
