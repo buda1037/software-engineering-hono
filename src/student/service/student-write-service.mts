@@ -61,7 +61,7 @@ export const create = async (student: StudentCreate): Promise<number> => {
                 await tx.insert(examResultTable).values(
                     examResults.map((examResult) => ({
                         module: examResult.module,
-                        grade: examResult.grade.toFixed(1),
+                        grade: examResult.grade,
                         ects: examResult.ects,
                         examDate: examResult.exam_date,
                         studentId: row.id,

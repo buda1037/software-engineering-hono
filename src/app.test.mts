@@ -140,7 +140,7 @@ describe('GET /rest/:id', () => {
                 postalCode: '76133',
                 city: 'Karlsruhe',
             },
-            examResults: [{ module: 'Datenbanken', grade: '2.0', ects: 5, examDate: '2026-07-24' }],
+            examResults: [{ module: 'Datenbanken', grade: 2, ects: 5, examDate: '2026-07-24' }],
         });
 
         // when
@@ -153,7 +153,7 @@ describe('GET /rest/:id', () => {
             id: 1,
             first_name: 'Max',
             address: { postal_code: '76133' },
-            exam_results: [{ grade: '2.0' }],
+            exam_results: [{ grade: 2 }],
         });
         expect(findFirst).toHaveBeenCalledWith({
             where: { id: 1 },
