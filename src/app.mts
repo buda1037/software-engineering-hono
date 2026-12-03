@@ -1,17 +1,22 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { config } from './config.mts';
 import { corsOptions } from './config/cors-options.mts';
+import { createProblemDetails } from './problem-details.mts';
+import { getLogger } from './logger/logger.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 import { router } from './student/router/student-router.mts';
 
 export const app = new Hono();
+
+const logger = getLogger('app');
 
 app.use(secureHeaders({ xFrameOptions: 'SAMEORIGIN', xXssProtection: false }), cors(corsOptions));
 
@@ -22,3 +27,15 @@ if (config.log.level === 'debug') {
 }
 
 app.route('/rest', router);
+
+app.notFound((c) => createProblemDetails(c, 404));
+
+app.onError((error, c) => {
+    if (error instanceof HTTPException) {
+        return createProblemDetails(c, error.status);
+    }
+
+    // Internal details only go to the log.
+    logger.error({ err: error }, 'Unexpected error');
+    return createProblemDetails(c, 500);
+});
