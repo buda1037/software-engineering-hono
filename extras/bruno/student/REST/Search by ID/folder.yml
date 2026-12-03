@@ -1,0 +1,11 @@
+info:
+  name: "Search by ID"
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+
+docs:
+  content: "Find a student by ID."
+  type: text/markdown

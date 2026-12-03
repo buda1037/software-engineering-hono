@@ -1,0 +1,14 @@
+info:
+  name: "REST"
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+  variables:
+    - name: restUrl
+      value: "{{baseUrl}}/rest"
+
+docs:
+  content: "Read and create students over the REST API."
+  type: text/markdown

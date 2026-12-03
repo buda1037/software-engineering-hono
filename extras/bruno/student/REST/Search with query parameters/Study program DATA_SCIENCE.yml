@@ -1,0 +1,36 @@
+info:
+  name: "Study program DATA_SCIENCE"
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{restUrl}}?study_program=DATA_SCIENCE"
+  headers:
+    - name: Accept
+      value: "application/json"
+  params:
+    - name: study_program
+      value: "DATA_SCIENCE"
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: "^application\\/json(; charset=utf-8)?$"
+    - expression: res.body.content
+      operator: isNotEmpty
+    - expression: res.body.content[0].study_program
+      operator: eq
+      value: "DATA_SCIENCE"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

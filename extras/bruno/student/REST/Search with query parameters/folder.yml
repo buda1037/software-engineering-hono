@@ -1,0 +1,11 @@
+info:
+  name: "Search with query parameters"
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: "Search students with filters and pages."
+  type: text/markdown

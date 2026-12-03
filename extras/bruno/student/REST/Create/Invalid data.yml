@@ -1,0 +1,50 @@
+info:
+  name: "Invalid data"
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Content-Type
+      value: "application/json"
+  body:
+    type: json
+    data: |-
+      {
+        "matriculation_number": "12",
+        "first_name": "Max1",
+        "last_name": "",
+        "date_of_birth": "2005-02-30",
+        "email": "max.example.com",
+        "study_program": "MEDICINE",
+        "enrollment_date": "2025-10-01",
+        "address": {
+          "street": "Moltkestraße",
+          "house_number": "30",
+          "postal_code": "7613",
+          "city": "Karlsruhe"
+        },
+        "exam_results": [
+          { "module": "Statistik", "grade": 1.75, "ects": 0, "exam_date": "2026-02-10" }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+    - expression: res.headers['content-type']
+      operator: eq
+      value: "application/problem+json"
+    - expression: res.body.errors
+      operator: isNotEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

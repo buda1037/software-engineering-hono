@@ -1,0 +1,11 @@
+info:
+  name: "Create"
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: "Create students. Each run uses a new matriculation number and email."
+  type: text/markdown

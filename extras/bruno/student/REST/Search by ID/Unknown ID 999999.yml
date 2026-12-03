@@ -1,0 +1,34 @@
+info:
+  name: "Unknown ID 999999"
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{restUrl}}/:id"
+  headers:
+    - name: Accept
+      value: "application/json"
+  params:
+    - name: id
+      value: "999999"
+      type: path
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.headers['content-type']
+      operator: eq
+      value: "application/problem+json"
+    - expression: res.body.title
+      operator: eq
+      value: "Not Found"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
