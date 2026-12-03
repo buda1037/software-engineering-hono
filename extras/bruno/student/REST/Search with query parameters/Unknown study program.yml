@@ -1,0 +1,31 @@
+info:
+  name: "Unknown study program"
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{restUrl}}?study_program=MEDICINE"
+  headers:
+    - name: Accept
+      value: "application/json"
+  params:
+    - name: study_program
+      value: "MEDICINE"
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.headers['content-type']
+      operator: eq
+      value: "application/problem+json"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

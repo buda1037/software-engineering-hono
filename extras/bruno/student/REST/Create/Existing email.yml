@@ -1,0 +1,58 @@
+info:
+  name: "Existing email"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Content-Type
+      value: "application/json"
+  body:
+    type: json
+    data: |-
+      {
+        "matriculation_number": "{{matriculationNumber}}",
+        "first_name": "Ayşe",
+        "last_name": "Özdemir",
+        "gender": "FEMALE",
+        "date_of_birth": "2005-03-14",
+        "email": "max.mustermann@example.com",
+        "study_program": "DATA_SCIENCE",
+        "enrollment_date": "2025-10-01",
+        "address": {
+          "street": "Moltkestraße",
+          "house_number": "30",
+          "postal_code": "76133",
+          "city": "Karlsruhe"
+        },
+        "exam_results": [
+          { "module": "Statistik", "grade": 1.7, "ects": 5, "exam_date": "2026-02-10" }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // New values for every run, so the request can be sent more than once.
+        bru.setVar('matriculationNumber', String(Math.floor(100000 + Math.random() * 900000)));
+        bru.setVar('email', `new.student.${Date.now()}@example.com`);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+    - expression: res.headers['content-type']
+      operator: eq
+      value: "application/problem+json"
+    - expression: res.body.detail
+      operator: eq
+      value: "The email already exists."
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
