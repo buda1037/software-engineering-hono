@@ -57,7 +57,7 @@ export const examResultTable = studentSchema.table(
     {
         id: integer().primaryKey().generatedByDefaultAsIdentity({ startWith: 1000 }),
         module: text().notNull(),
-        grade: numeric({ precision: 2, scale: 1 }).notNull(),
+        grade: numeric({ precision: 2, scale: 1, mode: 'number' }).notNull(),
         ects: integer().notNull(),
         examDate: date('exam_date').notNull(),
         studentId: integer('student_id')

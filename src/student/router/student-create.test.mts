@@ -76,14 +76,14 @@ describe('POST /rest', () => {
         expect(values).toHaveBeenNthCalledWith(3, [
             {
                 module: 'Statistik',
-                grade: '1.7',
+                grade: 1.7,
                 ects: 5,
                 examDate: '2026-02-10',
                 studentId: 1000,
             },
             {
                 module: 'Programmieren',
-                grade: '2.3',
+                grade: 2.3,
                 ects: 6,
                 examDate: '2026-02-12',
                 studentId: 1000,
