@@ -1,6 +1,6 @@
 [server]
 port = 3000
-allow_http1 = false
+allow_http1 = true
 
 [tls]
 key = ".tls/key.pem"
