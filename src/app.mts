@@ -3,6 +3,8 @@
 
 import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
+import { UniqueValueError } from './student/service/errors.mts';
+import { ZodError } from 'zod';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
@@ -13,6 +15,7 @@ import { getLogger } from './logger/logger.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 import { router } from './student/router/student-router.mts';
+import { router as writeRouter } from './student/router/student-write-router.mts';
 
 export const app = new Hono();
 
@@ -27,12 +30,21 @@ if (config.log.level === 'debug') {
 }
 
 app.route('/rest', router);
+app.route('/rest', writeRouter);
 
 app.notFound((c) => createProblemDetails(c, 404));
 
 app.onError((error, c) => {
     if (error instanceof HTTPException) {
         return createProblemDetails(c, error.status);
+    }
+
+    if (error instanceof ZodError) {
+        return createProblemDetails(c, 422, { errors: error.issues });
+    }
+
+    if (error instanceof UniqueValueError) {
+        return createProblemDetails(c, 422, { detail: error.message });
     }
 
     // Internal details only go to the log.
