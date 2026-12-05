@@ -1,0 +1,10 @@
+# Copyright (C) 2026 - present The software-engineering-hono authors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Only send what the image needs, so .env files and keys never get in.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!src/
+src/**/*.test.mts
