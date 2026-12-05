@@ -14,6 +14,14 @@ export default defineConfig({
                     include: ['src/**/*.test.mts'],
                 },
             },
+            {
+                test: {
+                    name: 'integration',
+                    // Tests against the running server and database.
+                    include: ['test/integration/**/*.test.mts'],
+                    globalSetup: './test/integration/setup.global.mts',
+                },
+            },
         ],
     },
 });
