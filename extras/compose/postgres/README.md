@@ -34,4 +34,7 @@ the trusted certificate.
 
 For the Hono server, copy the root `.env.example` to `.env` and set
 `DB_PASSWORD` to the password from `.local/student-password.txt`.
+Set `DB_ADMIN_PASSWORD` to the password from `.local/password.txt`. The server
+only uses it to reload the database in development and test, because loading
+the CSV files with `copy-csv.sql` needs the `postgres` admin account.
 The other connection settings are in the `[db]` section of `config.toml`.

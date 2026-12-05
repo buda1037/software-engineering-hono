@@ -2,9 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { dirname, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 import { parse } from 'smol-toml';
-import { readFileSync } from 'node:fs';
+import process from 'node:process';
 import { z } from 'zod';
+
+// Variables that are already set win over the local .env file.
+const envFile = new URL('../.env', import.meta.url);
+if (existsSync(envFile)) {
+    process.loadEnvFile(envFile);
+}
 
 const maxPort = 65535;
 const logSchema = z.object({
@@ -20,6 +27,12 @@ const dbSchema = z.object({
     user: z.string().trim().min(1),
     database: z.string().trim().min(1),
     cert: z.string().trim().min(1),
+    admin: z.string().trim().min(1),
+    populate: z.boolean(),
+});
+
+const envSchema = z.object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
 });
 
 const configSchema = z.object({
@@ -36,6 +49,7 @@ const configSchema = z.object({
 });
 
 type ServerConfig = {
+    nodeEnv: z.infer<typeof envSchema>['NODE_ENV'];
     port: number;
     allowHTTP1: boolean;
     key: string;
@@ -47,9 +61,11 @@ type ServerConfig = {
 export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')): ServerConfig => {
     try {
         const { server, tls, log, db } = configSchema.parse(parse(readFileSync(path, 'utf8')));
+        const { NODE_ENV: nodeEnv } = envSchema.parse(process.env);
         const directory = dirname(path);
 
         return {
+            nodeEnv,
             port: server.port,
             allowHTTP1: server.allow_http1,
             key: resolve(directory, tls.key),

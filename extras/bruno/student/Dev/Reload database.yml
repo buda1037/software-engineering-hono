@@ -1,0 +1,30 @@
+info:
+  name: Reload database
+  type: http
+  seq: 1
+
+http:
+  method: QUERY
+  url: "{{baseUrl}}/dev/db_populate"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/json(; charset=utf-8)?$
+    - expression: res.body.db_populate
+      operator: eq
+      value: ok
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

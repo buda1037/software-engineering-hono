@@ -8,6 +8,7 @@ import { ZodError } from 'zod';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import { canPopulate } from './config/dev/db-populate.mts';
 import { config } from './config.mts';
 import { corsOptions } from './config/cors-options.mts';
 import { createProblemDetails } from './problem-details.mts';
@@ -16,6 +17,7 @@ import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 import { router } from './student/router/student-router.mts';
 import { router as writeRouter } from './student/router/student-write-router.mts';
+import { router as devRouter } from './config/dev/dev-router.mts';
 
 export const app = new Hono();
 
@@ -31,6 +33,11 @@ if (config.log.level === 'debug') {
 
 app.route('/rest', router);
 app.route('/rest', writeRouter);
+
+// Development and test only
+if (canPopulate) {
+    app.route('/dev', devRouter);
+}
 
 app.notFound((c) => createProblemDetails(c, 404));
 

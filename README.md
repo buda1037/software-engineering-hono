@@ -55,6 +55,12 @@ self-signed local certificate. The response contains students in `content` and p
 Stop the server with Ctrl+C. Use `pnpm dev` to restart automatically on
 TypeScript changes.
 
+`NODE_ENV` in `.env` selects `development`, `test` or `production`. Without
+it, the server runs as `production`. In `development` and `test`, the server
+reloads the database from the CSV files when it starts, if `populate` is
+`true` in `config.toml`. `QUERY /dev/db_populate` reloads it while the server
+runs. In `production`, the route does not exist and nothing is reloaded.
+
 Use `last_name`, `email`, or `study_program` to filter the results. For example,
 `/rest?last_name=Muster&page=1&size=1` asks for the first page with one result.
 The URL counts pages from 1, and `page.number` in the JSON counts from 0.
