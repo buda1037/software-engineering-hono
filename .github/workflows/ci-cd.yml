@@ -27,6 +27,32 @@ jobs:
       - run: pnpm run tsc
       - run: pnpm run test
       - run: pnpm audit --prod
+      - name: Start PostgreSQL
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: |
+          echo "$DOCKER_TOKEN" | docker login dhi.io --username "$DOCKER_USERNAME" --password-stdin
+          local=extras/compose/postgres/.local
+          mkdir -p "$local"
+          # Dummy passwords: the database only exists during this job.
+          printf ci-admin > "$local/password.txt"
+          printf ci-student > "$local/student-password.txt"
+          printf 'NODE_ENV=test\nDB_PASSWORD=ci-student\nDB_ADMIN_PASSWORD=ci-admin\n' > .env
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -sha256 -days 1 -noenc -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,DNS:postgres,IP:127.0.0.1' -keyout "$local/server.key" -out "$local/server.crt"
+          # The container runs as its own user and must be able to read the files.
+          chmod a+r "$local"/*
+          docker compose -f extras/compose/postgres/compose.yml up -d --wait
+          docker compose -f extras/compose/postgres/compose.yml exec -T postgres sh /init/init-student-db.sh
+      - name: Start the server
+        run: |
+          pnpm run tls:generate
+          node src/index.mts > server.log 2>&1 &
+          curl --silent --fail --retry 30 --retry-connrefused --retry-delay 1 --cacert .tls/certificate.crt --output /dev/null https://localhost:3000/rest/1
+      - run: pnpm run test:integration
+      - name: Show the server log
+        if: failure()
+        run: "[ ! -f server.log ] || cat server.log"
 
   deliver:
     name: Deliver
