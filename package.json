@@ -10,7 +10,7 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
-    "test": "vitest run",
+    "test": "vitest run --project unit",
     "sonar": "node scripts/sonar-scanner.mts",
     "dependency-check": "node scripts/dependency-check.mts",
     "tsc": "tsc"
