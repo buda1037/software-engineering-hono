@@ -3,6 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { PgDialect } from 'drizzle-orm/pg-core';
+import type * as Fs from 'node:fs';
 import type * as FsPromises from 'node:fs/promises';
 import { type SQL } from 'drizzle-orm';
 
@@ -13,6 +14,16 @@ const { drizzle, execute, end } = vi.hoisted(() => ({
 }));
 
 vi.mock('drizzle-orm/node-postgres', () => ({ drizzle }));
+
+// A local .env file must not change NODE_ENV in these tests.
+vi.mock('node:fs', async (importOriginal) => {
+    const actual = await importOriginal<typeof Fs>();
+    return {
+        ...actual,
+        existsSync: (path: Fs.PathLike) =>
+            !String(path).endsWith('/.env') && actual.existsSync(path),
+    };
+});
 
 // The database certificate only exists on machines with a local database.
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -67,14 +78,15 @@ describe('populate', () => {
             }),
         });
         const statements = executed();
-        expect(statements).toHaveLength(7);
+        expect(statements).toHaveLength(8);
         expect(statements[0]).toBe('SET LOCAL ROLE "student"');
         expect(statements[1]).toBe('SET LOCAL search_path TO "student"');
         expect(statements[2]).toContain('DROP TABLE IF EXISTS exam_result;');
         expect(statements[3]).toContain('CREATE TABLE IF NOT EXISTS student');
-        expect(statements[4]).toContain('ADD COLUMN IF NOT EXISTS version');
-        expect(statements[5]).toBe('RESET ROLE');
-        expect(statements[6]).toContain('COPY student.student FROM');
+        expect(statements[4]).toBe('RESET ROLE');
+        expect(statements[5]).toContain('COPY student.student FROM');
+        expect(statements[6]).toBe('SET LOCAL ROLE "student"');
+        expect(statements[7]).toContain('ADD COLUMN IF NOT EXISTS version');
         expect(end).toHaveBeenCalledOnce();
     });
 
