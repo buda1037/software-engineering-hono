@@ -18,3 +18,7 @@ port = 5432
 user = "student"
 database = "student"
 cert = "extras/compose/postgres/.local/server.crt"
+# Only for reloading the database in development and test
+admin = "postgres"
+# Reload the database when the server starts in development and test
+populate = true
