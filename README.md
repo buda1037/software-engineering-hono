@@ -69,6 +69,25 @@ The server uses HTTP/2 and TLS 1.3. Edit `config.toml` to change the port,
 TLS paths, or HTTP/1.1 support. Relative TLS paths are resolved from the
 directory containing `config.toml`. Restart the server after changing it.
 
+## Docker image
+
+The image builds on a hardened Node image, so sign in to `dhi.io` with your
+Docker account first. Then build it:
+
+```sh
+docker build -t software-engineering-hono .
+```
+
+The image runs as a non-root user and only contains `src`, `package.json`
+and the production dependencies. Pass in everything else when the container
+starts: mount a `config.toml` at `/opt/app/config.toml`, mount the TLS key,
+the TLS certificate and the database certificate at the paths it names, and
+set `DB_PASSWORD`. Relative paths are resolved from `/opt/app`, and user 1000
+must be able to read the files. Without them, the server stops at startup.
+The log file goes to `/opt/app/log`. On `docker stop`, the server lets
+running requests finish for up to five seconds, closes the database
+connection and exits.
+
 ## Development checks
 
 | Command                     | Purpose                         |
