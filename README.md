@@ -71,13 +71,18 @@ directory containing `config.toml`. Restart the server after changing it.
 
 ## Development checks
 
-| Command              | Purpose                         |
-| -------------------- | ------------------------------- |
-| `pnpm run fmt`       | Format project files with Oxfmt |
-| `pnpm run fmt:check` | Check formatting                |
-| `pnpm run lint`      | Check code with Oxlint          |
-| `pnpm run tsc`       | Check TypeScript types          |
-| `pnpm test`          | Run the Vitest tests            |
+| Command                     | Purpose                         |
+| --------------------------- | ------------------------------- |
+| `pnpm run fmt`              | Format project files with Oxfmt |
+| `pnpm run fmt:check`        | Check formatting                |
+| `pnpm run lint`             | Check code with Oxlint          |
+| `pnpm run tsc`              | Check TypeScript types          |
+| `pnpm test`                 | Run the unit tests              |
+| `pnpm run test:integration` | Run the integration tests       |
+
+The integration tests in `test/integration` need the running server
+(`pnpm dev`) with `NODE_ENV` set to `development` or `test` and the local
+database. They reload the database from the CSV files before they start.
 
 ## Dependency checks
 

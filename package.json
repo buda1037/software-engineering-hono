@@ -11,6 +11,7 @@
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
     "sonar": "node scripts/sonar-scanner.mts",
     "dependency-check": "node scripts/dependency-check.mts",
     "tsc": "tsc"
@@ -31,6 +32,7 @@
     "@tsconfig/strictest": "2.0.9",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
+    "axios": "1.22.0",
     "conventional-changelog-conventionalcommits": "9.3.1",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
