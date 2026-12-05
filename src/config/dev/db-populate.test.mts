@@ -78,14 +78,15 @@ describe('populate', () => {
             }),
         });
         const statements = executed();
-        expect(statements).toHaveLength(7);
+        expect(statements).toHaveLength(8);
         expect(statements[0]).toBe('SET LOCAL ROLE "student"');
         expect(statements[1]).toBe('SET LOCAL search_path TO "student"');
         expect(statements[2]).toContain('DROP TABLE IF EXISTS exam_result;');
         expect(statements[3]).toContain('CREATE TABLE IF NOT EXISTS student');
-        expect(statements[4]).toContain('ADD COLUMN IF NOT EXISTS version');
-        expect(statements[5]).toBe('RESET ROLE');
-        expect(statements[6]).toContain('COPY student.student FROM');
+        expect(statements[4]).toBe('RESET ROLE');
+        expect(statements[5]).toContain('COPY student.student FROM');
+        expect(statements[6]).toBe('SET LOCAL ROLE "student"');
+        expect(statements[7]).toContain('ADD COLUMN IF NOT EXISTS version');
         expect(end).toHaveBeenCalledOnce();
     });
 
