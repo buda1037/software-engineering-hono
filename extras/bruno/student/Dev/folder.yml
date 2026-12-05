@@ -1,0 +1,11 @@
+info:
+  name: Dev
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: Development and test only. The route does not exist in production.
+  type: text/markdown
