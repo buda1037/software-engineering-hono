@@ -1,0 +1,32 @@
+name: hono
+
+include:
+  - ../backend/compose.yml
+
+services:
+  app:
+    build:
+      context: ../../..
+    image: software-engineering-hono
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    # The same .env as for pnpm dev, with NODE_ENV and the database passwords
+    env_file: ../../../.env
+    secrets:
+      - app_tls_key
+      - app_tls_certificate
+      - postgres_tls_certificate
+    volumes:
+      - ./config.toml:/opt/app/config.toml:ro
+      # Reloading the database in development reads these files, which are not in the image.
+      - ../postgres/init/student/sql:/opt/app/extras/compose/postgres/init/student/sql:ro
+    cap_drop: [ALL]
+
+secrets:
+  app_tls_key:
+    file: ../../../.tls/key.pem
+  app_tls_certificate:
+    file: ../../../.tls/certificate.crt
