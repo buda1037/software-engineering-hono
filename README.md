@@ -88,6 +88,38 @@ The log file goes to `/opt/app/log`. On `docker stop`, the server lets
 running requests finish for up to five seconds, closes the database
 connection and exits.
 
+## Docker Compose
+
+Docker Compose runs the app in a container, together with PostgreSQL and
+Keycloak. First set up the [local PostgreSQL database](extras/compose/postgres/README.md)
+and the [local Keycloak](extras/compose/keycloak/README.md), and create the
+certificate and `.env` as described above. Stop `pnpm dev`, because the
+container uses port 3000. Then build the image and start everything:
+
+```powershell
+docker compose -f extras/compose/app/compose.yml up -d --build --wait
+```
+
+The app waits until PostgreSQL is ready and then runs at
+<https://localhost:3000/rest>, as with `pnpm dev`. It reads its settings from
+`extras/compose/app/config.toml`, `NODE_ENV` and the passwords from the root
+`.env`, and the key and certificate from `.tls`. In `development`, it reloads
+the database on every start, so `pnpm run test:integration` also works against
+the container. On Linux, the container's user must be able to read
+`.tls/key.pem`, for example after `chmod a+r`.
+
+```powershell
+docker compose -f extras/compose/app/compose.yml logs app
+docker compose -f extras/compose/app/compose.yml down
+```
+
+`down` removes the containers, and the database keeps its data. To work with
+`pnpm dev` instead, start only PostgreSQL and Keycloak:
+
+```powershell
+docker compose -f extras/compose/backend/compose.yml up -d --wait
+```
+
 ## Development checks
 
 | Command                     | Purpose                         |
