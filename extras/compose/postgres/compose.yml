@@ -14,6 +14,7 @@ services:
     secrets:
       - postgres_password
       - student_password
+      - keycloak_password
       - postgres_tls_key
       - postgres_tls_certificate
     volumes:
@@ -39,6 +40,8 @@ secrets:
     file: ./.local/password.txt
   student_password:
     file: ./.local/student-password.txt
+  keycloak_password:
+    file: ./.local/keycloak-password.txt
   postgres_tls_key:
     file: ./.local/server.key
   postgres_tls_certificate:

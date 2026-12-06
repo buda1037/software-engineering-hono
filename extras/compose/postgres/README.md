@@ -6,7 +6,7 @@ files and the self-signed certificate. The `.local` directory is ignored by Git.
 ```powershell
 $local = 'extras/compose/postgres/.local'
 New-Item -ItemType Directory -Force $local
-foreach ($file in 'password.txt', 'student-password.txt') {
+foreach ($file in 'password.txt', 'student-password.txt', 'keycloak-password.txt') {
     $path = Join-Path (Resolve-Path $local).Path $file
     if (-not (Test-Path $path)) {
         [IO.File]::WriteAllText($path, [Security.Cryptography.RandomNumberGenerator]::GetHexString(48))
@@ -24,10 +24,13 @@ files together with the existing database volume.
 ```powershell
 docker compose -f extras/compose/postgres/compose.yml up -d --wait
 docker compose -f extras/compose/postgres/compose.yml exec -T postgres sh /init/init-student-db.sh
+docker compose -f extras/compose/postgres/compose.yml exec -T postgres sh /init/init-keycloak-db.sh
 ```
 
 The initialization creates the `student` database and user, creates the schema
 and loads the three CSV files. An already initialized database keeps its data.
+It also creates the empty `keycloak` database and user for the
+[local Keycloak](../keycloak/README.md), which creates its tables itself.
 Connect to `localhost:5432` with TLS, the database and username `student`, and
 the password from `.local/student-password.txt`. Use `.local/server.crt` as
 the trusted certificate.
