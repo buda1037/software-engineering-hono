@@ -53,10 +53,8 @@ stops at startup.
 pnpm start
 ```
 
-Open <https://localhost:3000/rest> and accept the browser warning for the
-self-signed local certificate. The response contains students in `content` and pagination details in `page`.
-Stop the server with Ctrl+C. Use `pnpm dev` to restart automatically on
-TypeScript changes.
+The server runs at <https://localhost:3000>. Stop it with Ctrl+C. Use
+`pnpm dev` to restart automatically on TypeScript changes.
 
 `NODE_ENV` in `.env` selects `development`, `test` or `production`. Without
 it, the server runs as `production`. In `development` and `test`, the server
@@ -64,6 +62,7 @@ reloads the database from the CSV files when it starts, if `populate` is
 `true` in `config.toml`. `QUERY /dev/db_populate` reloads it while the server
 runs. In `production`, the route does not exist and nothing is reloaded.
 
+`GET /rest` returns students in `content` and pagination details in `page`.
 Use `last_name`, `email`, or `study_program` to filter the results. For example,
 `/rest?last_name=Muster&page=1&size=1` asks for the first page with one result.
 The URL counts pages from 1, and `page.number` in the JSON counts from 0.
@@ -75,6 +74,13 @@ available, it returns 503. The `[keycloak]` section of `config.toml` says where
 the server reaches Keycloak and which issuer and audience the tokens must
 have. The server trusts Keycloak's own certificate and keeps all other
 certificate checks.
+
+All other endpoints need the `access_token` in the header
+`Authorization: Bearer <access_token>`. Without a valid token, they return 401.
+Users with the Keycloak role `admin` may use every endpoint. Users with the
+role `student` may only read their own data with `GET /rest/:id`. Every other
+request returns 403 for them, also for IDs that do not exist. The
+[Bruno collection](extras/bruno/README.md) gets the tokens by itself.
 
 The server uses HTTP/2 and TLS 1.3. Edit `config.toml` to change the port,
 TLS paths, or HTTP/1.1 support. Relative TLS paths are resolved from the
@@ -146,9 +152,10 @@ docker compose -f extras/compose/backend/compose.yml up -d --wait
 
 The integration tests in `test/integration` need the running server
 (`pnpm dev`) with `NODE_ENV` set to `development` or `test`, the local
-database and Keycloak. They reload the database from the CSV files before
-they start, and they read the test users' password from
-`extras/compose/keycloak/.local/test-password.txt`.
+database and Keycloak. Before they start, they log in as `admin` and
+`mamu1011` with the test users' password from
+`extras/compose/keycloak/.local/test-password.txt` and reload the database
+from the CSV files.
 
 CI runs all of these checks for every pull request and every push to `main`.
 For the integration tests, it starts PostgreSQL, Keycloak and the server with
