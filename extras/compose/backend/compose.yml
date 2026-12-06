@@ -1,0 +1,6 @@
+# Everything the app needs, for running the app with pnpm dev.
+name: hono
+
+include:
+  - ../postgres/compose.yml
+  - ../keycloak/compose.yml
