@@ -46,7 +46,11 @@ describe('QUERY /auth/token', () => {
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers['content-type']).toMatch(/json/u);
-        expect(data).toMatchObject({ expires_in: 1800, refresh_expires_in: 3600 });
+        // Keycloak counts from the current second, so it may report one second less.
+        expect(data.expires_in).toBeGreaterThanOrEqual(1799);
+        expect(data.expires_in).toBeLessThanOrEqual(1800);
+        expect(data.refresh_expires_in).toBeGreaterThanOrEqual(3599);
+        expect(data.refresh_expires_in).toBeLessThanOrEqual(3600);
         expect(data.refresh_token).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/u);
 
         const payload = await verifyToken(data.access_token);
