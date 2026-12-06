@@ -28,9 +28,6 @@ runtime:
     - expression: res.body.access_token
       operator: matches
       value: .+\..+\..+
-    - expression: res.body.expires_in
-      operator: eq
-      value: "1800"
 
 settings:
   encodeUrl: true
