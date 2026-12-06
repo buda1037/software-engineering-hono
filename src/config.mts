@@ -31,12 +31,23 @@ const dbSchema = z.object({
     populate: z.boolean(),
 });
 
+const keycloakSchema = z.object({
+    host: z.string().trim().min(1),
+    port: z.number().int().min(1).max(maxPort),
+    realm: z.string().trim().min(1),
+    client_id: z.string().trim().min(1),
+    issuer: z.url(),
+    audience: z.string().trim().min(1),
+    cert: z.string().trim().min(1),
+});
+
 const envSchema = z.object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
 });
 
 const configSchema = z.object({
     db: dbSchema,
+    keycloak: keycloakSchema,
     log: logSchema,
     server: z.object({
         port: z.number().int().min(1).max(maxPort),
@@ -56,11 +67,21 @@ type ServerConfig = {
     cert: string;
     log: z.infer<typeof logSchema>;
     db: z.infer<typeof dbSchema>;
+    keycloak: {
+        url: string;
+        realm: string;
+        clientId: string;
+        issuer: string;
+        audience: string;
+        cert: string;
+    };
 };
 
 export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')): ServerConfig => {
     try {
-        const { server, tls, log, db } = configSchema.parse(parse(readFileSync(path, 'utf8')));
+        const { server, tls, log, db, keycloak } = configSchema.parse(
+            parse(readFileSync(path, 'utf8')),
+        );
         const { NODE_ENV: nodeEnv } = envSchema.parse(process.env);
         const directory = dirname(path);
 
@@ -72,6 +93,14 @@ export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')
             cert: resolve(directory, tls.certificate),
             log: { ...log, dir: resolve(directory, log.dir) },
             db: { ...db, cert: resolve(directory, db.cert) },
+            keycloak: {
+                url: `https://${keycloak.host}:${keycloak.port}`,
+                realm: keycloak.realm,
+                clientId: keycloak.client_id,
+                issuer: keycloak.issuer,
+                audience: keycloak.audience,
+                cert: resolve(directory, keycloak.cert),
+            },
         };
     } catch (error) {
         let reason = error instanceof Error ? error.message : String(error);
