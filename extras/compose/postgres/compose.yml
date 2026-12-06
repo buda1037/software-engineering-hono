@@ -1,4 +1,5 @@
-name: hono-postgres
+# One project for PostgreSQL, Keycloak and the app, so they share a network.
+name: hono
 
 services:
   postgres:

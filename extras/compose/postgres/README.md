@@ -32,6 +32,11 @@ Connect to `localhost:5432` with TLS, the database and username `student`, and
 the password from `.local/student-password.txt`. Use `.local/server.crt` as
 the trusted certificate.
 
+The Compose project used to be called `hono-postgres`. If your database is
+older than the new name, remove the old container once with
+`docker compose -p hono-postgres down` and run the commands above again. The
+old data stays in the volume `hono-postgres_pg_data` until you delete it.
+
 For the Hono server, copy the root `.env.example` to `.env` and set
 `DB_PASSWORD` to the password from `.local/student-password.txt`.
 Set `DB_ADMIN_PASSWORD` to the password from `.local/password.txt`. The server
