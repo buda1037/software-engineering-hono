@@ -135,6 +135,12 @@ The integration tests in `test/integration` need the running server
 (`pnpm dev`) with `NODE_ENV` set to `development` or `test` and the local
 database. They reload the database from the CSV files before they start.
 
+CI runs all of these checks for every pull request and every push to `main`.
+For the integration tests, it starts PostgreSQL and the server with new
+certificates and dummy passwords. To download the PostgreSQL image, it signs
+in to `dhi.io` with the repository secrets `DOCKER_USERNAME` and
+`DOCKER_TOKEN`, a read-only Docker access token.
+
 ## Dependency checks
 
 Run `pnpm outdated` before updating dependencies. It shows which packages
