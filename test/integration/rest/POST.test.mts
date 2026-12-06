@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type AxiosResponse, HttpStatusCode } from 'axios';
-import { client, restURL } from '../client.mts';
-import { describe, expect, test } from 'vitest';
+import { createClient, restURL } from '../client.mts';
+import { describe, expect, inject, test } from 'vitest';
 import { type ProblemDetails } from '../../../src/problem-details.mts';
 import { type StudentCreate } from '../../../src/student/service/student-create.mts';
+
+const client = createClient(restURL, inject('adminToken'));
 
 const newStudent: StudentCreate = {
     matriculation_number: '234567',

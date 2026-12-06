@@ -1,0 +1,36 @@
+info:
+  name: "Token as admin"
+  type: http
+  seq: 1
+
+http:
+  method: QUERY
+  url: "{{baseUrl}}/auth/token"
+  headers:
+    - name: Content-Type
+      value: "application/json"
+  body:
+    type: json
+    data: |-
+      {
+        "username": "admin",
+        "password": "{{password}}"
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.headers['content-type']
+      operator: matches
+      value: "^application\/json(; charset=utf-8)?$"
+    - expression: res.body.access_token
+      operator: matches
+      value: .+\..+\..+
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

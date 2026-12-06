@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { getCACertificates, setDefaultCACertificates } from 'node:tls';
 import { config } from '../../../src/config.mts';
 import { readFileSync } from 'node:fs';
+import { testPassword as password } from '../token.mts';
 import { verifyToken } from '../../../src/security/verify-token.mts';
 
 // The tests check tokens themselves and must not write to the server's log file.
@@ -22,7 +23,6 @@ type Token = {
 };
 
 const client = createClient(`${baseURL}/auth`);
-const password = readFileSync('extras/compose/keycloak/.local/test-password.txt', 'utf8').trim();
 
 describe('QUERY /auth/token', () => {
     beforeAll(() => {

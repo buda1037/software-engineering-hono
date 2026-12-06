@@ -5,6 +5,8 @@ import { describe, expect, test, vi } from 'vitest';
 import { app } from './app.mts';
 import { gunzipSync } from 'node:zlib';
 
+vi.mock('./security/roles-required.mts', () => import('../test/mocks/roles-required.mts'));
+
 const { findFirst } = vi.hoisted(() => ({ findFirst: vi.fn() }));
 
 vi.mock('./config/db.mts', () => ({

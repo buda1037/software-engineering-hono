@@ -62,7 +62,8 @@ jobs:
         run: |
           pnpm run tls:generate
           node src/index.mts > server.log 2>&1 &
-          curl --silent --fail --retry 30 --retry-connrefused --retry-delay 1 --cacert .tls/certificate.crt --output /dev/null https://localhost:3000/rest/1
+          # The routes need a token, so any answer, even 401, means the server is up.
+          curl --silent --retry 30 --retry-connrefused --retry-delay 1 --cacert .tls/certificate.crt --output /dev/null https://localhost:3000/rest/1
       - run: pnpm run test:integration
       - name: Show the server log
         if: failure()

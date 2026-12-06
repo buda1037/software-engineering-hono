@@ -3,6 +3,11 @@
 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
+vi.mock(
+    '../../security/roles-required.mts',
+    () => import('../../../test/mocks/roles-required.mts'),
+);
+
 const { populate } = vi.hoisted(() => ({ populate: vi.fn() }));
 
 const loadApp = async (canPopulate: boolean) => {

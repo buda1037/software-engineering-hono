@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { find, findById } from '../service/student-service.mts';
+import { HTTPException } from 'hono/http-exception';
+import { rolesRequired } from '../../security/roles-required.mts';
 import { createPage } from './page.mts';
 import { createPageable } from '../service/pageable.mts';
 import { searchParametersSchema } from '../service/search-parameters.mts';
@@ -30,7 +32,7 @@ const acceptsJson = (accept: string): boolean => {
     return false;
 };
 
-router.get('/', async (c) => {
+router.get('/', rolesRequired('admin'), async (c) => {
     const { req } = c;
     const accept = req.header('Accept') ?? '*/*';
     if (!acceptsJson(accept)) {
@@ -52,7 +54,8 @@ router.get('/', async (c) => {
     return c.json(createPage(students, pageable));
 });
 
-router.get('/:id', async (c) => {
+// Students may only read their own data.
+router.get('/:id', rolesRequired('admin', 'student'), async (c) => {
     const { req } = c;
     const accept = req.header('Accept') ?? '*/*';
     if (!acceptsJson(accept)) {
@@ -66,6 +69,12 @@ router.get('/:id', async (c) => {
     }
 
     const student = await findById(idNumber);
+    const { username, roles } = c.get('user');
+    // Also 403 for unknown IDs, so students cannot find out which IDs exist.
+    if (!roles.includes('admin') && (student === undefined || student.username !== username)) {
+        throw new HTTPException(403);
+    }
+
     if (student === undefined) {
         return c.notFound();
     }

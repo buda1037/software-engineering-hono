@@ -2,3 +2,11 @@ name: local
 variables:
   - name: baseUrl
     value: https://localhost:3000
+  - name: keycloakUrl
+    value: https://localhost:8843
+  - name: clientId
+    value: hono-client
+  - secret: true
+    name: clientSecret
+  - secret: true
+    name: password

@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type AxiosResponse, HttpStatusCode } from 'axios';
-import { describe, expect, test } from 'vitest';
-import { client } from '../client.mts';
+import { describe, expect, inject, test } from 'vitest';
+import { createClient, restURL } from '../client.mts';
 import { type toStudentDto } from '../../../src/student/service/student-dto.mts';
 
 type Student = ReturnType<typeof toStudentDto>;
+
+const client = createClient(restURL, inject('adminToken'));
 
 describe('GET /rest/:id', () => {
     test.concurrent('finds a student with address and exam results over HTTP/2', async () => {

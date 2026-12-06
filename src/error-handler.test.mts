@@ -4,6 +4,8 @@
 import { describe, expect, test, vi } from 'vitest';
 import { app } from './app.mts';
 
+vi.mock('./security/roles-required.mts', () => import('../test/mocks/roles-required.mts'));
+
 const { findFirst, logger } = vi.hoisted(() => ({
     findFirst: vi.fn().mockResolvedValue(undefined),
     logger: { debug: vi.fn(), info: vi.fn(), error: vi.fn() },
