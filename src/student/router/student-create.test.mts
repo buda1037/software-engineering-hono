@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { DatabaseError } from 'pg';
 import { app } from '../../app.mts';
 
+vi.mock(
+    '../../security/roles-required.mts',
+    () => import('../../../test/mocks/roles-required.mts'),
+);
+
 const { transaction, values } = vi.hoisted(() => ({
     transaction: vi.fn(),
     values: vi.fn(),

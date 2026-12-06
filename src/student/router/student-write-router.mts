@@ -4,11 +4,12 @@
 import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
 import { create } from '../service/student-write-service.mts';
+import { rolesRequired } from '../../security/roles-required.mts';
 import { studentCreateSchema } from '../service/student-create.mts';
 
 export const router = new Hono();
 
-router.post('/', async (c) => {
+router.post('/', rolesRequired('admin'), async (c) => {
     let body: unknown;
     try {
         body = await c.req.json();

@@ -3,11 +3,11 @@
 
 import { Hono } from 'hono';
 import { populate } from './db-populate.mts';
+import { rolesRequired } from '../../security/roles-required.mts';
 
 export const router = new Hono();
 
-// Roles protect this route later, in the issue for roles.
-router.query('/db_populate', async (c) => {
+router.query('/db_populate', rolesRequired('admin'), async (c) => {
     await populate();
     return c.json({ db_populate: 'ok' });
 });

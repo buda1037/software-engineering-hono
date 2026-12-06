@@ -45,6 +45,11 @@ app.notFound((c) => createProblemDetails(c, 404));
 
 app.onError((error, c) => {
     if (error instanceof HTTPException) {
+        if (error.status === 401) {
+            // A 401 must say how to log in: with an access token (RFC 6750).
+            c.header('WWW-Authenticate', 'Bearer');
+        }
+
         return createProblemDetails(c, error.status);
     }
 
