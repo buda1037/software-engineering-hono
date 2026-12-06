@@ -22,5 +22,6 @@ password.txt
 /.dependency-check.properties
 /.dependency-check-report/
 
-# Local PostgreSQL passwords and TLS files
+# Local passwords and TLS files for PostgreSQL and Keycloak
 /extras/compose/postgres/.local/
+/extras/compose/keycloak/.local/
