@@ -16,7 +16,7 @@
       "rootUrl": "https://localhost:3000",
       "redirectUris": ["https://localhost:3000/*"],
       "webOrigins": ["+"],
-      "fullScopeAllowed": true,
+      "fullScopeAllowed": false,
       "protocolMappers": [
         {
           "name": "audience",
