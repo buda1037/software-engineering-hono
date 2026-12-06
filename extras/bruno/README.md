@@ -8,16 +8,42 @@ and important fields.
 
 In the Bruno app or the Bruno extension for VS Code, choose _Open Collection_
 and select `extras/bruno/student`. Then select the `local` environment in the
-top right. It sets `baseUrl` to `https://localhost:3000`.
+top right. It sets `baseUrl` to `https://localhost:3000` and `keycloakUrl` to
+`https://localhost:8843`. In the environment, set the two secrets:
+
+- `clientSecret`: the content of `extras/compose/keycloak/.local/client-secret.txt`
+- `password`: the content of `extras/compose/keycloak/.local/test-password.txt`
 
 Bruno uses HTTP/1.1, so `allow_http1` in `config.toml` must stay `true`.
 
-## Self-signed certificate
+## Log in
 
-The local server uses the self-signed certificate from `pnpm run tls:generate`.
-In Bruno's settings, either add `.tls/certificate.crt` as a custom CA
+The collection logs in to Keycloak as `admin` with Bruno's OAuth 2 settings
+and sends the token with every request. Bruno gets the token by itself before
+the first request. The _REST/As student_ folder logs in as the student
+`mamu1011` instead. Each login has its own token ID, so Bruno keeps the two
+tokens apart. The requests _without token_ and _with invalid token_ check the
+401 responses.
+
+## Self-signed certificates
+
+The local server and Keycloak use self-signed certificates. Bruno accepts only
+one custom CA certificate file, so combine both into `.tls/bruno-ca.crt`. Git
+ignores `.tls/`.
+
+```sh
+cat .tls/certificate.crt extras/compose/keycloak/.local/server.crt > .tls/bruno-ca.crt
+```
+
+In PowerShell:
+
+```powershell
+Get-Content .tls/certificate.crt, extras/compose/keycloak/.local/server.crt | Set-Content .tls/bruno-ca.crt
+```
+
+In Bruno's settings, either add `.tls/bruno-ca.crt` as a custom CA
 certificate, or turn off SSL/TLS certificate verification. Only do this for
-the local server.
+the local server. Combine the files again after creating new certificates.
 
 ## Rules
 

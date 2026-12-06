@@ -3,6 +3,30 @@ opencollection: 1.0.0
 info:
   name: student
 
+request:
+  auth:
+    type: oauth2
+    flow: resource_owner_password_credentials
+    accessTokenUrl: "{{oidcTokenUrl}}"
+    credentials:
+      clientId: "{{clientId}}"
+      clientSecret: "{{clientSecret}}"
+      placement: body
+    resourceOwner:
+      username: admin
+      password: "{{password}}"
+    tokenConfig:
+      id: admin
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: true
+      autoRefreshToken: false
+  variables:
+    - name: oidcTokenUrl
+      value: "{{keycloakUrl}}/realms/hono/protocol/openid-connect/token"
+
 bundled: false
 extensions:
   bruno:
