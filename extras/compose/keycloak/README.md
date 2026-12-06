@@ -41,6 +41,12 @@ docker compose -f extras/compose/keycloak/compose.yml up -d --wait
 Use `.local/server.crt` as the trusted certificate, or accept the browser
 warning for the self-signed certificate.
 
+For the Hono server, set `CLIENT_SECRET` in the root `.env` to the secret from
+`.local/client-secret.txt`. Every token names
+`https://localhost:8843/realms/hono` as its issuer, also when the app in Docker
+Compose reaches Keycloak at `keycloak:8443`. The tokens contain the roles in
+`resource_access.hono-client.roles` and the audience `hono-client`.
+
 The import only runs if the realm does not exist yet. After changing
 `realm/hono-realm.json`, delete the realm `hono` in the admin console and run
 `docker compose -f extras/compose/keycloak/compose.yml restart keycloak`.
