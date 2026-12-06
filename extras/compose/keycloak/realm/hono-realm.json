@@ -1,0 +1,68 @@
+{
+  "realm": "hono",
+  "enabled": true,
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 3600,
+  "clients": [
+    {
+      "clientId": "hono-client",
+      "name": "Hono Client",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "rootUrl": "https://localhost:3000",
+      "redirectUris": ["https://localhost:3000/*"],
+      "webOrigins": ["+"],
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "hono-client",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "roles": {
+    "client": {
+      "hono-client": [
+        { "name": "admin", "description": "Manage all students" },
+        { "name": "student", "description": "Read your own data" }
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@example.com",
+      "emailVerified": true,
+      "firstName": "Hono",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "${TEST_PASSWORD}", "temporary": false }
+      ],
+      "clientRoles": { "hono-client": ["admin"] }
+    },
+    {
+      "username": "mamu1011",
+      "enabled": true,
+      "email": "max.mustermann@example.com",
+      "emailVerified": true,
+      "firstName": "Max",
+      "lastName": "Mustermann",
+      "credentials": [
+        { "type": "password", "value": "${TEST_PASSWORD}", "temporary": false }
+      ],
+      "clientRoles": { "hono-client": ["student"] }
+    }
+  ]
+}
