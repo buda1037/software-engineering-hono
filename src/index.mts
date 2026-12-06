@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { existsSync, readFileSync } from 'node:fs';
+import { getCACertificates, setDefaultCACertificates } from 'node:tls';
 import { canPopulate, populate } from './config/dev/db-populate.mts';
 import { app } from './app.mts';
 import { createSecureServer } from 'node:http2';
@@ -19,6 +20,20 @@ const logger = getLogger('server');
 if (!existsSync(key) || !existsSync(cert)) {
     throw new Error('Missing local TLS files. Run pnpm run tls:generate first.');
 }
+
+if (!process.env['CLIENT_SECRET']) {
+    throw new Error('Set CLIENT_SECRET in the local .env file.');
+}
+
+if (!existsSync(config.keycloak.cert)) {
+    throw new Error('Missing the Keycloak certificate. Set up Keycloak first.');
+}
+
+// Trust our own Keycloak certificate, instead of turning off certificate checks.
+setDefaultCACertificates([
+    ...getCACertificates('default'),
+    readFileSync(config.keycloak.cert, 'utf8'),
+]);
 
 // An error stops the server with exit code 1.
 if (config.db.populate && canPopulate) {

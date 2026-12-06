@@ -25,3 +25,14 @@ cert = "/run/secrets/postgres_tls_certificate"
 admin = "postgres"
 # Reload the database when the server starts in development and test
 populate = true
+
+[keycloak]
+# Where the app reaches Keycloak inside Docker Compose
+host = "keycloak"
+port = 8443
+realm = "hono"
+client_id = "hono-client"
+# Every token names this issuer (KC_HOSTNAME in the Keycloak Compose file).
+issuer = "https://localhost:8843/realms/hono"
+audience = "hono-client"
+cert = "/run/secrets/keycloak_tls_certificate"

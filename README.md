@@ -42,7 +42,10 @@ $env:OPENSSL = 'C:\Program Files\Git\usr\bin\openssl.exe'
 pnpm run tls:generate
 ```
 
-Before starting the API, prepare the [local PostgreSQL database](extras/compose/postgres/README.md).
+Before starting the API, prepare the [local PostgreSQL database](extras/compose/postgres/README.md)
+and the [local Keycloak](extras/compose/keycloak/README.md). Without the
+database password, the client secret or Keycloak's certificate, the server
+stops at startup.
 
 ## Run the server
 
@@ -65,6 +68,14 @@ Use `last_name`, `email`, or `study_program` to filter the results. For example,
 `/rest?last_name=Muster&page=1&size=1` asks for the first page with one result.
 The URL counts pages from 1, and `page.number` in the JSON counts from 0.
 
+`QUERY /auth/token` with a JSON body like
+`{ "username": "admin", "password": "..." }` returns Keycloak's token response
+with the `access_token`. Wrong login data returns 401. If Keycloak is not
+available, it returns 503. The `[keycloak]` section of `config.toml` says where
+the server reaches Keycloak and which issuer and audience the tokens must
+have. The server trusts Keycloak's own certificate and keeps all other
+certificate checks.
+
 The server uses HTTP/2 and TLS 1.3. Edit `config.toml` to change the port,
 TLS paths, or HTTP/1.1 support. Relative TLS paths are resolved from the
 directory containing `config.toml`. Restart the server after changing it.
@@ -81,8 +92,8 @@ docker build -t software-engineering-hono .
 The image runs as a non-root user and only contains `src`, `package.json`
 and the production dependencies. Pass in everything else when the container
 starts: mount a `config.toml` at `/opt/app/config.toml`, mount the TLS key,
-the TLS certificate and the database certificate at the paths it names, and
-set `DB_PASSWORD`. Relative paths are resolved from `/opt/app`, and user 1000
+the TLS certificate, the database certificate and Keycloak's certificate at
+the paths it names, and set `DB_PASSWORD` and `CLIENT_SECRET`. Relative paths are resolved from `/opt/app`, and user 1000
 must be able to read the files. Without them, the server stops at startup.
 The log file goes to `/opt/app/log`. On `docker stop`, the server lets
 running requests finish for up to five seconds, closes the database
@@ -100,10 +111,12 @@ container uses port 3000. Then build the image and start everything:
 docker compose -f extras/compose/app/compose.yml up -d --build --wait
 ```
 
-The app waits until PostgreSQL is ready and then runs at
+The app waits until PostgreSQL and Keycloak are ready and then runs at
 <https://localhost:3000/rest>, as with `pnpm dev`. It reads its settings from
-`extras/compose/app/config.toml`, `NODE_ENV` and the passwords from the root
-`.env`, and the key and certificate from `.tls`. In `development`, it reloads
+`extras/compose/app/config.toml`, `NODE_ENV`, the passwords and the client
+secret from the root `.env`, and the key and certificate from `.tls`. It
+reaches Keycloak at `keycloak:8443`, and its tokens still name
+`localhost:8843` as the issuer, so tokens work both ways. In `development`, it reloads
 the database on every start, so `pnpm run test:integration` also works against
 the container. On Linux, the container's user must be able to read
 `.tls/key.pem`, for example after `chmod a+r`.
@@ -132,14 +145,16 @@ docker compose -f extras/compose/backend/compose.yml up -d --wait
 | `pnpm run test:integration` | Run the integration tests       |
 
 The integration tests in `test/integration` need the running server
-(`pnpm dev`) with `NODE_ENV` set to `development` or `test` and the local
-database. They reload the database from the CSV files before they start.
+(`pnpm dev`) with `NODE_ENV` set to `development` or `test`, the local
+database and Keycloak. They reload the database from the CSV files before
+they start, and they read the test users' password from
+`extras/compose/keycloak/.local/test-password.txt`.
 
 CI runs all of these checks for every pull request and every push to `main`.
-For the integration tests, it starts PostgreSQL and the server with new
-certificates and dummy passwords. To download the PostgreSQL image, it signs
-in to `dhi.io` with the repository secrets `DOCKER_USERNAME` and
-`DOCKER_TOKEN`, a read-only Docker access token.
+For the integration tests, it starts PostgreSQL, Keycloak and the server with
+new certificates and dummy passwords. To download the PostgreSQL and Keycloak
+images, it signs in to `dhi.io` with the repository secrets `DOCKER_USERNAME`
+and `DOCKER_TOKEN`, a read-only Docker access token.
 
 ## Dependency checks
 

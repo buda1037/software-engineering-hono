@@ -17,6 +17,7 @@ import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 import { router } from './student/router/student-router.mts';
 import { router as writeRouter } from './student/router/student-write-router.mts';
+import { router as authRouter } from './security/auth-router.mts';
 import { router as devRouter } from './config/dev/dev-router.mts';
 
 export const app = new Hono();
@@ -33,6 +34,7 @@ if (config.log.level === 'debug') {
 
 app.route('/rest', router);
 app.route('/rest', writeRouter);
+app.route('/auth', authRouter);
 
 // Development and test only
 if (canPopulate) {

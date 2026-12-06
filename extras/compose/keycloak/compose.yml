@@ -21,7 +21,10 @@ services:
       # Plain HTTP only for the health check inside the container
       KC_HTTP_MANAGEMENT_SCHEME: http
       KC_HEALTH_ENABLED: "true"
-      KC_HOSTNAME_STRICT: "false"
+      # Tokens always name this issuer, also when the app in a container
+      # reaches Keycloak at keycloak:8443.
+      KC_HOSTNAME: https://localhost:${KEYCLOAK_PORT:-8843}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_DB: postgres
       KC_DB_URL_HOST: postgres
       KC_DB_URL_DATABASE: keycloak

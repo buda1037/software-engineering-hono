@@ -22,3 +22,14 @@ cert = "extras/compose/postgres/.local/server.crt"
 admin = "postgres"
 # Reload the database when the server starts in development and test
 populate = true
+
+[keycloak]
+# Where the server reaches Keycloak
+host = "localhost"
+port = 8843
+realm = "hono"
+client_id = "hono-client"
+# Every token names this issuer (KC_HOSTNAME in the Keycloak Compose file).
+issuer = "https://localhost:8843/realms/hono"
+audience = "hono-client"
+cert = "extras/compose/keycloak/.local/server.crt"
