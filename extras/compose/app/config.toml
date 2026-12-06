@@ -1,0 +1,27 @@
+# Settings for the app in Docker Compose. The passwords come from the root .env.
+
+[server]
+port = 3000
+allow_http1 = true
+
+[tls]
+key = "/run/secrets/app_tls_key"
+certificate = "/run/secrets/app_tls_certificate"
+
+[log]
+dir = "./log"
+file = "server.log"
+level = "debug"
+# Also log to the console, so docker logs shows the log
+pretty = true
+
+[db]
+host = "postgres"
+port = 5432
+user = "student"
+database = "student"
+cert = "/run/secrets/postgres_tls_certificate"
+# Only for reloading the database in development and test
+admin = "postgres"
+# Reload the database when the server starts in development and test
+populate = true
