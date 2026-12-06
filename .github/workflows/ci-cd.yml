@@ -38,6 +38,8 @@ jobs:
           # Dummy passwords: the database only exists during this job.
           printf ci-admin > "$local/password.txt"
           printf ci-student > "$local/student-password.txt"
+          # Compose needs every secret file, also the one for Keycloak's database user.
+          printf ci-keycloak > "$local/keycloak-password.txt"
           printf 'NODE_ENV=test\nDB_PASSWORD=ci-student\nDB_ADMIN_PASSWORD=ci-admin\n' > .env
           openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -sha256 -days 1 -noenc -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,DNS:postgres,IP:127.0.0.1' -keyout "$local/server.key" -out "$local/server.crt"
           # The container runs as its own user and must be able to read the files.
