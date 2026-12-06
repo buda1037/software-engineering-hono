@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type AxiosResponse, HttpStatusCode } from 'axios';
-import { describe, expect, test } from 'vitest';
-import { client } from '../client.mts';
+import { describe, expect, inject, test } from 'vitest';
+import { createClient, restURL } from '../client.mts';
 import { type createPage } from '../../../src/student/router/page.mts';
 import { type toStudentDto } from '../../../src/student/service/student-dto.mts';
+
+const client = createClient(restURL, inject('adminToken'));
 
 type Page = ReturnType<typeof createPage<ReturnType<typeof toStudentDto>>>;
 
