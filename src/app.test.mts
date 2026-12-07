@@ -4,6 +4,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { app } from './app.mts';
 import { gunzipSync } from 'node:zlib';
+import { corsOptions } from './config/cors-options.mts';
 
 vi.mock('./security/roles-required.mts', () => import('../test/mocks/roles-required.mts'));
 
@@ -32,11 +33,8 @@ const expectedPage = {
 
 describe('Hono app', () => {
     test('GET /rest returns students from the service', async () => {
-        // given
-        const path = '/rest';
-
         // when
-        const response = await app.request(path);
+        const response = await app.request('/rest');
 
         // then
         expect(response.status).toBe(200);
@@ -63,11 +61,8 @@ describe('Hono app', () => {
 // Security headers and CORS are applied before the routes.
 describe('Security headers and CORS', () => {
     test('GET /rest includes the security headers', async () => {
-        // given
-        const path = '/rest';
-
         // when
-        const response = await app.request(path);
+        const response = await app.request('/rest');
 
         // then
         expect(response.headers.get('Strict-Transport-Security')).toMatch(/^max-age=\d+/u);
@@ -93,24 +88,13 @@ describe('Security headers and CORS', () => {
         // then
         expect(response.status).toBe(204);
         expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin);
-        expect(response.headers.get('Access-Control-Allow-Methods')).toBe(
-            'GET,HEAD,POST,PUT,DELETE',
+        expect(response.headers.get('Access-Control-Allow-Methods')?.split(',')).toEqual(
+            corsOptions.allowMethods,
         );
-        expect(response.headers.get('Access-Control-Allow-Headers')?.split(',')).toEqual([
-            'Origin',
-            'Accept',
-            'Content-Type',
-            'Authorization',
-            'Allow',
-            'Content-Length',
-            'Date',
-            'If-Match',
-            'If-None-Match',
-            'sec-fetch-mode',
-            'sec-fetch-site',
-            'sec-fetch-dest',
-        ]);
-        expect(response.headers.get('Access-Control-Max-Age')).toBe('86400');
+        expect(response.headers.get('Access-Control-Allow-Headers')?.split(',')).toEqual(
+            corsOptions.allowHeaders,
+        );
+        expect(response.headers.get('Access-Control-Max-Age')).toBe(String(corsOptions.maxAge));
         expect(response.headers.get('Access-Control-Expose-Headers')?.split(',')).toContain('ETag');
     });
 
