@@ -1,0 +1,44 @@
+info:
+  name: "Existing email"
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{restUrl}}/:id"
+  headers:
+    - name: Content-Type
+      value: "application/json"
+    - name: If-Match
+      value: '"0"'
+  params:
+    - name: id
+      value: "2"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "matriculation_number": "654321",
+        "username": "erikam",
+        "first_name": "Erika",
+        "last_name": "Musterfrau",
+        "gender": "FEMALE",
+        "date_of_birth": "2003-08-12",
+        "email": "max.mustermann@example.com",
+        "study_program": "DATA_SCIENCE",
+        "enrollment_date": "2023-10-01"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
