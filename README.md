@@ -139,6 +139,19 @@ docker compose -f extras/compose/app/compose.yml down
 docker compose -f extras/compose/backend/compose.yml up -d --wait
 ```
 
+### Student notifications in Mailpit
+
+Set `enabled = true` under `[mail]` in `config.toml` for `pnpm dev`, or in
+`extras/compose/app/config.toml` when running the app in Docker Compose.
+Restart the app after changing the setting. Both Compose commands above start
+Mailpit. The local app reaches it on `127.0.0.1:1025` and the app container
+uses `mailpit:1025`.
+
+Send a valid `POST /rest` request, for example **New student** in Bruno.
+Open [Mailpit](http://127.0.0.1:8025) to see the notification for the configured
+`to` address. If Mailpit is unavailable, the student is still saved and the
+request returns `201`. Set `enabled = false` to turn the notifications off.
+
 ## Development checks
 
 | Command                     | Purpose                         |

@@ -7,6 +7,7 @@ import { DatabaseError } from 'pg';
 import { type StudentCreate } from './student-create.mts';
 import { UniqueValueError } from './errors.mts';
 import { create } from './student-write-service.mts';
+import { sendmail } from '../../mail/sendmail.mts';
 
 const { transaction, insert, values } = vi.hoisted(() => ({
     transaction: vi.fn(),
@@ -15,6 +16,7 @@ const { transaction, insert, values } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../config/db.mts', () => ({ db: { transaction } }));
+vi.mock('../../mail/sendmail.mts', () => ({ sendmail: vi.fn() }));
 
 const student: StudentCreate = {
     matriculation_number: '234567',
@@ -59,6 +61,7 @@ describe('student-write-service: create', () => {
 
         // then
         expect(id).toBe(1000);
+        expect(sendmail).toHaveBeenCalledWith('New student', 'Student 1000 was created.');
         expect(transaction).toHaveBeenCalledOnce();
         expect(insert.mock.calls.map(([table]) => table)).toStrictEqual([
             studentTable,
@@ -113,6 +116,7 @@ describe('student-write-service: create', () => {
         // when / then
         await expect(create(student)).rejects.toThrow('The student was not saved.');
         expect(insert).toHaveBeenCalledOnce();
+        expect(sendmail).not.toHaveBeenCalled();
     });
 
     test.each([

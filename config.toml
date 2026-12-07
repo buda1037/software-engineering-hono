@@ -33,3 +33,10 @@ client_id = "hono-client"
 issuer = "https://localhost:8843/realms/hono"
 audience = "hono-client"
 cert = "extras/compose/keycloak/.local/server.crt"
+
+[mail]
+enabled = false
+host = "127.0.0.1"
+port = 1025
+from = "hono@example.test"
+to = "office@example.test"
