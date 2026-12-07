@@ -36,3 +36,10 @@ client_id = "hono-client"
 issuer = "https://localhost:8843/realms/hono"
 audience = "hono-client"
 cert = "/run/secrets/keycloak_tls_certificate"
+
+[mail]
+enabled = false
+host = "mailpit"
+port = 1025
+from = "hono@example.test"
+to = "office@example.test"

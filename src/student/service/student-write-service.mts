@@ -5,6 +5,7 @@ import { addressTable, examResultTable, studentTable } from '../../db/schema.mts
 import { DatabaseError } from 'pg';
 import { type StudentCreate } from './student-create.mts';
 import { UniqueValueError } from './errors.mts';
+import { sendmail } from '../../mail/sendmail.mts';
 
 const uniqueViolation = '23505';
 const uniqueFields = new Map([
@@ -28,8 +29,9 @@ export const create = async (student: StudentCreate): Promise<number> => {
     const { db } = await import('../../config/db.mts');
     const { address, exam_results: examResults } = student;
 
+    let id: number;
     try {
-        return await db.transaction(async (tx) => {
+        id = await db.transaction(async (tx) => {
             const [row] = await tx
                 .insert(studentTable)
                 .values({
@@ -74,4 +76,7 @@ export const create = async (student: StudentCreate): Promise<number> => {
     } catch (error) {
         throw toUniqueValueError(error) ?? error;
     }
+
+    await sendmail('New student', `Student ${id} was created.`);
+    return id;
 };

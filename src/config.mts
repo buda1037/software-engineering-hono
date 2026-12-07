@@ -41,6 +41,14 @@ const keycloakSchema = z.object({
     cert: z.string().trim().min(1),
 });
 
+const mailSchema = z.object({
+    enabled: z.boolean().default(false),
+    host: z.string().trim().min(1).default('127.0.0.1'),
+    port: z.number().int().min(1).max(maxPort).default(1025),
+    from: z.email().default('hono@example.test'),
+    to: z.email().default('office@example.test'),
+});
+
 const envSchema = z.object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
 });
@@ -49,6 +57,7 @@ const configSchema = z.object({
     db: dbSchema,
     keycloak: keycloakSchema,
     log: logSchema,
+    mail: mailSchema.prefault({}),
     server: z.object({
         port: z.number().int().min(1).max(maxPort),
         allow_http1: z.boolean(),
@@ -67,6 +76,7 @@ type ServerConfig = {
     cert: string;
     log: z.infer<typeof logSchema>;
     db: z.infer<typeof dbSchema>;
+    mail: z.infer<typeof mailSchema>;
     keycloak: {
         url: string;
         realm: string;
@@ -79,7 +89,7 @@ type ServerConfig = {
 
 export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')): ServerConfig => {
     try {
-        const { server, tls, log, db, keycloak } = configSchema.parse(
+        const { server, tls, log, db, keycloak, mail } = configSchema.parse(
             parse(readFileSync(path, 'utf8')),
         );
         const { NODE_ENV: nodeEnv } = envSchema.parse(process.env);
@@ -87,6 +97,7 @@ export const loadConfig = (path = resolve(import.meta.dirname, '../config.toml')
 
         return {
             nodeEnv,
+            mail,
             port: server.port,
             allowHTTP1: server.allow_http1,
             key: resolve(directory, tls.key),
