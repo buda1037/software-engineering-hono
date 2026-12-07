@@ -100,7 +100,9 @@ describe('PUT /rest/:id', () => {
         ]);
 
         // then
-        expect(results.map(({ status }) => status).toSorted()).toStrictEqual([204, 412]);
+        const statuses = results.map(({ status }) => status);
+        expect(statuses).toContain(204);
+        expect(statuses).toContain(412);
         const winner = results.find(({ status }) => status === 204);
         expect(winner?.headers['etag']).toBe('"1"');
 
