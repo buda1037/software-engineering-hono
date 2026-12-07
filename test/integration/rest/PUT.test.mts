@@ -90,8 +90,9 @@ describe('PUT /rest/:id', () => {
     test('updates only once when two requests have the same version', async () => {
         // given
         const original = await client.get(location);
-        expect(original.headers['etag']).toBe(firstVersion);
-        const headers = firstVersionHeaders;
+        const etag = String(original.headers['etag']);
+        expect(etag).toBe(firstVersion);
+        const headers = { 'If-Match': etag };
 
         // when
         const results = await Promise.all([

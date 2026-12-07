@@ -131,10 +131,13 @@ describe('GET /rest/:id', () => {
         });
 
         // when
-        const response = await app.request(path, { headers: { Accept: 'application/json' } });
+        const response = await app.request(path, {
+            headers: { Accept: 'application/json', 'Accept-Encoding': 'gzip' },
+        });
 
         // then
         expect(response.status).toBe(200);
+        expect(response.headers.has('Content-Encoding')).toBe(false);
         expect(response.headers.get('Content-Type')).toContain('application/json');
         expect(response.headers.get('ETag')).toBe('"3"');
         await expect(response.json()).resolves.toMatchObject({
