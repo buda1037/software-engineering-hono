@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS address (
     house_number TEXT NOT NULL,
     postal_code  TEXT NOT NULL,
     city         TEXT NOT NULL,
-    student_id   INTEGER NOT NULL UNIQUE REFERENCES student(id)
+    student_id   INTEGER NOT NULL UNIQUE REFERENCES student(id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS address_postal_code_idx ON address(postal_code);
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS exam_result (
     grade      NUMERIC(2, 1) NOT NULL,
     ects       INTEGER NOT NULL,
     exam_date  DATE NOT NULL,
-    student_id INTEGER NOT NULL REFERENCES student(id)
+    student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS exam_result_student_id_idx ON exam_result(student_id);

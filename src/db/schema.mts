@@ -44,7 +44,7 @@ export const addressTable = studentSchema.table(
         city: text().notNull(),
         studentId: integer('student_id')
             .notNull()
-            .references(() => studentTable.id),
+            .references(() => studentTable.id, { onDelete: 'cascade' }),
     },
     (table) => [
         unique('address_student_id_key').on(table.studentId),
@@ -62,7 +62,7 @@ export const examResultTable = studentSchema.table(
         examDate: date('exam_date').notNull(),
         studentId: integer('student_id')
             .notNull()
-            .references(() => studentTable.id),
+            .references(() => studentTable.id, { onDelete: 'cascade' }),
     },
     (table) => [index('exam_result_student_id_idx').on(table.studentId)],
 );

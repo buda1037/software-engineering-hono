@@ -1,0 +1,11 @@
+info:
+  name: "Delete"
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit
+
+docs:
+  content: "Create a test student first and copy the ID from Location into Delete student."
+  type: text/markdown

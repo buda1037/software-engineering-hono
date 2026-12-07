@@ -3,7 +3,7 @@
 
 import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
-import { create, update } from '../service/student-write-service.mts';
+import { create, deleteFn, update } from '../service/student-write-service.mts';
 import { rolesRequired } from '../../security/roles-required.mts';
 import { studentCreateSchema, studentUpdateSchema } from '../service/student-create.mts';
 
@@ -61,4 +61,13 @@ router.put('/:id', rolesRequired('admin'), async (c) => {
     }
 
     return c.body(null, 204, { ETag: `"${updated}"` });
+});
+
+router.delete('/:id', rolesRequired('admin'), async (c) => {
+    const id = c.req.param('id');
+    const idNumber = Number(id);
+    if (/^\d+$/u.test(id) && idNumber >= 1 && idNumber <= 2_147_483_647) {
+        await deleteFn(idNumber);
+    }
+    return c.body(null, 204);
 });
