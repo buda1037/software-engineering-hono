@@ -1,0 +1,13 @@
+info:
+  name: Health
+  type: folder
+  seq: 1
+
+request:
+  variables:
+    - name: healthUrl
+      value: "{{baseUrl}}/health"
+
+docs:
+  content: Liveness and readiness, for example for Docker. Readiness also checks the database and returns 503 without it.
+  type: text/markdown

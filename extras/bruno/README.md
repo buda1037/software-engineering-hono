@@ -23,7 +23,8 @@ and sends the token with every request. Bruno gets the token by itself before
 the first request. The _REST/As student_ folder logs in as the student
 `mamu1011` instead. Each login has its own token ID, so Bruno keeps the two
 tokens apart. The requests _without token_ and _with invalid token_ check the
-401 responses.
+401 responses. The _Admin/Health_ requests send no token, because the health
+endpoints need none.
 
 ## Self-signed certificates
 

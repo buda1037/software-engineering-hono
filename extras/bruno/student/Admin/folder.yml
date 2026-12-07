@@ -1,0 +1,8 @@
+info:
+  name: Admin
+  type: folder
+  seq: 5
+
+docs:
+  content: Endpoints for operating the server. They need no token.
+  type: text/markdown
