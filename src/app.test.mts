@@ -135,6 +135,7 @@ describe('GET /rest/:id', () => {
         const path = '/rest/1';
         findFirst.mockResolvedValueOnce({
             id: 1,
+            version: 3,
             firstName: 'Max',
             address: {
                 street: 'Musterstraße',
@@ -151,6 +152,7 @@ describe('GET /rest/:id', () => {
         // then
         expect(response.status).toBe(200);
         expect(response.headers.get('Content-Type')).toContain('application/json');
+        expect(response.headers.get('ETag')).toBe('"3"');
         await expect(response.json()).resolves.toMatchObject({
             id: 1,
             first_name: 'Max',
@@ -163,7 +165,20 @@ describe('GET /rest/:id', () => {
         });
     });
 
-    test.each(['999', '1abc'])('returns 404 for ID %s', async (id) => {
+    test('returns 304 without a body when If-None-Match matches', async () => {
+        // given
+        findFirst.mockResolvedValueOnce({ id: 1, version: 3, address: null, examResults: [] });
+
+        // when
+        const response = await app.request('/rest/1', { headers: { 'If-None-Match': '"3"' } });
+
+        // then
+        expect(response.status).toBe(304);
+        expect(response.headers.get('ETag')).toBe('"3"');
+        await expect(response.text()).resolves.toBe('');
+    });
+
+    test.each(['999', '1abc', '2147483648'])('returns 404 for ID %s', async (id) => {
         // given
         const path = `/rest/${id}`;
 
