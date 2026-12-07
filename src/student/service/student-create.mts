@@ -43,3 +43,10 @@ export const studentCreateSchema = z.strictObject({
 });
 
 export type StudentCreate = z.infer<typeof studentCreateSchema>;
+
+export const studentUpdateSchema = studentCreateSchema.omit({
+    address: true,
+    exam_results: true,
+});
+
+export type StudentUpdate = z.infer<typeof studentUpdateSchema>;
