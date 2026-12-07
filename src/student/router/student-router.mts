@@ -81,8 +81,6 @@ router.get('/:id', rolesRequired('admin', 'student'), async (c) => {
 
     const { version, ...data } = student;
     const etag = `"${version}"`;
-    // Keep the ETag strong so the client can use it in If-Match.
-    c.header('Cache-Control', 'no-transform');
     c.header('ETag', etag);
     if (req.header('If-None-Match') === etag) {
         return c.body(null, 304);
