@@ -7,7 +7,7 @@ and important fields.
 ## Open the collection
 
 In the Bruno app or the Bruno extension for VS Code, choose _Open Collection_
-and select `extras/bruno/student`. Then select the `local` environment in the
+and select `extras/bruno/student`. Then select the `Student` environment in the
 top right. It sets `baseUrl` to `https://localhost:3000` and `keycloakUrl` to
 `https://localhost:8843`. In the environment, set the two secrets:
 
