@@ -75,6 +75,11 @@ the server reaches Keycloak and which issuer and audience the tokens must
 have. The server trusts Keycloak's own certificate and keeps all other
 certificate checks.
 
+`GET /health/liveness` returns `{ "status": "up" }` while the server runs.
+`GET /health/readiness` also checks the database. If the server cannot reach
+it, the endpoint returns 503 with `{ "status": "down" }`. Both need no token,
+so Docker and similar tools can call them.
+
 All other endpoints need the `access_token` in the header
 `Authorization: Bearer <access_token>`. Without a valid token, they return 401.
 Users with the Keycloak role `admin` may use every endpoint. Users with the
@@ -103,7 +108,9 @@ the paths it names, and set `DB_PASSWORD` and `CLIENT_SECRET`. Relative paths ar
 must be able to read the files. Without them, the server stops at startup.
 The log file goes to `/opt/app/log`. On `docker stop`, the server lets
 running requests finish for up to five seconds, closes the database
-connection and exits.
+connection and exits. The image's health check calls the readiness endpoint,
+so `docker ps` shows the container as `healthy` once the server can reach the
+database.
 
 ## Docker Compose
 
