@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Hono } from 'hono';
-import { db } from '../config/db.mts';
 import { getLogger } from '../logger/logger.mts';
 import { sql } from 'drizzle-orm';
 
@@ -15,6 +14,7 @@ router.get('/liveness', (c) => c.json({ status: 'up' }));
 
 // Ready means the server can also reach the database.
 router.get('/readiness', async (c) => {
+    const { db } = await import('../config/db.mts');
     try {
         await db.execute(sql`SELECT 1`);
     } catch (error) {
