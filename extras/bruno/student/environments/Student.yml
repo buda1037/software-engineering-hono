@@ -1,4 +1,4 @@
-name: local
+name: Student
 variables:
   - name: baseUrl
     value: https://localhost:3000

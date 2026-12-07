@@ -14,7 +14,9 @@ export const findById = async (id: number) => {
         with: { address: true, examResults: true },
     });
 
-    return student === undefined ? undefined : toStudentDto(student);
+    return student === undefined
+        ? undefined
+        : { ...toStudentDto(student), version: student.version };
 };
 
 export const find = async (search: SearchParameters, { number, size }: Pageable) => {

@@ -5,18 +5,19 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { HTTPException } from 'hono/http-exception';
 import { app } from '../app.mts';
 
-const { create, find, findById, populate, verifyToken } = vi.hoisted(() => ({
+const { create, find, findById, populate, update, verifyToken } = vi.hoisted(() => ({
     create: vi.fn(),
     find: vi.fn(),
     findById: vi.fn(),
     populate: vi.fn(),
+    update: vi.fn(),
     verifyToken: vi.fn(),
 }));
 
 vi.mock('../config/db.mts', () => ({ db: {} }));
 vi.mock('../config/dev/db-populate.mts', () => ({ canPopulate: true, populate }));
 vi.mock('../student/service/student-service.mts', () => ({ find, findById }));
-vi.mock('../student/service/student-write-service.mts', () => ({ create }));
+vi.mock('../student/service/student-write-service.mts', () => ({ create, update }));
 vi.mock('./verify-token.mts', () => ({ verifyToken }));
 
 // The token is the name of the user, so the tests stay readable.
@@ -36,11 +37,12 @@ const students = [
 const routes = [
     ['GET', '/rest'],
     ['POST', '/rest'],
+    ['PUT', '/rest/1'],
     ['QUERY', '/dev/db_populate'],
     ['GET', '/rest/1'],
 ] as const;
 
-const adminRoutes = routes.filter(([, path]) => path !== '/rest/1');
+const adminRoutes = routes.filter(([method, path]) => method !== 'GET' || path !== '/rest/1');
 
 describe('Protected routes', () => {
     beforeEach(() => {
@@ -89,6 +91,7 @@ describe('Protected routes', () => {
         expect(response.status).toBe(403);
         expect(find).not.toHaveBeenCalled();
         expect(create).not.toHaveBeenCalled();
+        expect(update).not.toHaveBeenCalled();
         expect(populate).not.toHaveBeenCalled();
     });
 

@@ -64,7 +64,7 @@ router.get('/:id', rolesRequired('admin', 'student'), async (c) => {
 
     const id = req.param('id');
     const idNumber = Number(id);
-    if (!/^\d+$/u.test(id) || !Number.isSafeInteger(idNumber) || idNumber < 1) {
+    if (!/^\d+$/u.test(id) || idNumber < 1 || idNumber > 2_147_483_647) {
         return c.notFound();
     }
 
@@ -79,5 +79,11 @@ router.get('/:id', rolesRequired('admin', 'student'), async (c) => {
         return c.notFound();
     }
 
-    return c.json(student);
+    const { version, ...data } = student;
+    const etag = `"${version}"`;
+    c.header('ETag', etag);
+    if (req.header('If-None-Match') === etag) {
+        return c.body(null, 304);
+    }
+    return c.json(data);
 });

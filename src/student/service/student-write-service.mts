@@ -3,7 +3,8 @@
 
 import { addressTable, examResultTable, studentTable } from '../../db/schema.mts';
 import { DatabaseError } from 'pg';
-import { type StudentCreate } from './student-create.mts';
+import { type StudentCreate, type StudentUpdate } from './student-create.mts';
+import { and, eq, sql } from 'drizzle-orm';
 import { UniqueValueError } from './errors.mts';
 import { sendmail } from '../../mail/sendmail.mts';
 
@@ -25,6 +26,18 @@ const toUniqueValueError = (error: unknown): UniqueValueError | undefined => {
     return field === undefined ? undefined : new UniqueValueError(field);
 };
 
+const studentValues = (student: StudentUpdate) => ({
+    matriculationNumber: student.matriculation_number,
+    username: student.username ?? null,
+    firstName: student.first_name,
+    lastName: student.last_name,
+    gender: student.gender ?? null,
+    dateOfBirth: student.date_of_birth,
+    email: student.email,
+    studyProgram: student.study_program,
+    enrollmentDate: student.enrollment_date,
+});
+
 export const create = async (student: StudentCreate): Promise<number> => {
     const { db } = await import('../../config/db.mts');
     const { address, exam_results: examResults } = student;
@@ -34,17 +47,7 @@ export const create = async (student: StudentCreate): Promise<number> => {
         id = await db.transaction(async (tx) => {
             const [row] = await tx
                 .insert(studentTable)
-                .values({
-                    matriculationNumber: student.matriculation_number,
-                    username: student.username ?? null,
-                    firstName: student.first_name,
-                    lastName: student.last_name,
-                    gender: student.gender ?? null,
-                    dateOfBirth: student.date_of_birth,
-                    email: student.email,
-                    studyProgram: student.study_program,
-                    enrollmentDate: student.enrollment_date,
-                })
+                .values(studentValues(student))
                 .returning({ id: studentTable.id });
             if (row === undefined) {
                 throw new Error('The student was not saved.');
@@ -79,4 +82,27 @@ export const create = async (student: StudentCreate): Promise<number> => {
 
     await sendmail('New student', `Student ${id} was created.`);
     return id;
+};
+
+export const update = async (id: number, student: StudentUpdate, version: number) => {
+    const { db } = await import('../../config/db.mts');
+    try {
+        // Checking the version in the UPDATE prevents two writers from using the same version.
+        const [updated] = await db
+            .update(studentTable)
+            .set({ ...studentValues(student), version: sql`${studentTable.version} + 1` })
+            .where(and(eq(studentTable.id, id), eq(studentTable.version, version)))
+            .returning({ version: studentTable.version });
+        if (updated !== undefined) {
+            return updated.version;
+        }
+
+        const existing = await db.query.studentTable.findFirst({
+            where: { id },
+            columns: { id: true },
+        });
+        return existing === undefined ? 'not-found' : 'version-mismatch';
+    } catch (error) {
+        throw toUniqueValueError(error) ?? error;
+    }
 };

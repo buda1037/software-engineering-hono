@@ -1,0 +1,44 @@
+info:
+  name: "Invalid data"
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{restUrl}}/:id"
+  headers:
+    - name: Content-Type
+      value: "application/json"
+    - name: If-Match
+      value: '"0"'
+  params:
+    - name: id
+      value: "2"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "matriculation_number": "123456",
+        "username": "mamu1011",
+        "first_name": "Maximilian",
+        "last_name": "Mustermann",
+        "gender": "MALE",
+        "date_of_birth": "2004-05-17",
+        "email": "invalid",
+        "study_program": "WIRTSCHAFTSINFORMATIK",
+        "enrollment_date": "2024-10-01"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

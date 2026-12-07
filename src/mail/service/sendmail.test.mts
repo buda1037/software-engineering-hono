@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { config } from '../config.mts';
-import { sendmail } from './sendmail.mts';
+import { config } from '../../config.mts';
+import { sendmail } from '../sendmail.mts';
 
 const { createTransport, sendMail } = vi.hoisted(() => ({
     createTransport: vi.fn(),
@@ -11,9 +11,9 @@ const { createTransport, sendMail } = vi.hoisted(() => ({
 }));
 
 vi.mock('nodemailer', () => ({ createTransport }));
-vi.mock('../logger/logger.mts', () => ({ getLogger: () => ({ warn: vi.fn() }) }));
+vi.mock('../../logger/logger.mts', () => ({ getLogger: () => ({ warn: vi.fn() }) }));
 
-vi.mock('../config.mts', () => ({
+vi.mock('../../config.mts', () => ({
     config: {
         nodeEnv: 'development',
         mail: {

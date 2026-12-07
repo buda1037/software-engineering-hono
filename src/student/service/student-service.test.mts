@@ -84,7 +84,7 @@ describe('student-service: findById', () => {
         const student = await findById(1);
 
         // then
-        expect(student).toStrictEqual(dto);
+        expect(student).toStrictEqual({ ...dto, version: 0 });
         expect(findFirst).toHaveBeenCalledWith({
             where: { id: 1 },
             with: { address: true, examResults: true },

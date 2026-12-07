@@ -7,6 +7,7 @@ import { UniqueValueError } from './student/service/errors.mts';
 import { ZodError } from 'zod';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
+import { except } from 'hono/combine';
 import { secureHeaders } from 'hono/secure-headers';
 import { canPopulate } from './config/dev/db-populate.mts';
 import { config } from './config.mts';
@@ -26,7 +27,8 @@ const logger = getLogger('app');
 
 app.use(secureHeaders({ xFrameOptions: 'SAMEORIGIN', xXssProtection: false }), cors(corsOptions));
 
-app.use(compress({ encoding: 'gzip', threshold: 0 }));
+// Keep the detail ETag usable in If-Match.
+app.use(except('/rest/:id', compress({ encoding: 'gzip', threshold: 0 })));
 
 if (config.log.level === 'debug') {
     app.use(responseTime, requestLogger);

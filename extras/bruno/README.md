@@ -7,7 +7,7 @@ and important fields.
 ## Open the collection
 
 In the Bruno app or the Bruno extension for VS Code, choose _Open Collection_
-and select `extras/bruno/student`. Then select the `local` environment in the
+and select `extras/bruno/student`. Then select the `Student` environment in the
 top right. It sets `baseUrl` to `https://localhost:3000` and `keycloakUrl` to
 `https://localhost:8843`. In the environment, set the two secrets:
 
@@ -55,3 +55,14 @@ the local server. Combine the files again after creating new certificates.
   it can be sent more than once. Reload the database to remove the new students.
 - _Invalid JSON_ has no `Content-Type: application/json` header on purpose.
   With that header, Bruno turns invalid JSON into a valid JSON string.
+
+## Update a student
+
+1. Run **Dev > Reload database** to restore the seed data and its versions.
+2. Run **REST > Search by ID > Existing ID 1**. The first ETag is `"0"`.
+3. Run **REST > Update > Update ID 1**. It sends `If-Match: "0"` and returns
+   `204` with `ETag: "1"`. **Repeat original version** then returns `412`.
+4. Run **REST > Search by ID > ID 2 with If-None-Match** to get `304` with
+   an empty body. The other update requests check the error cases.
+
+Reload the database again before repeating the successful update.
