@@ -46,3 +46,7 @@ Set `DB_ADMIN_PASSWORD` to the password from `.local/password.txt`. The server
 only uses it to reload the database in development and test, because loading
 the CSV files with `copy-csv.sql` needs the `postgres` admin account.
 The other connection settings are in the `[db]` section of `config.toml`.
+
+After updating an existing database to the version with student deletion, run
+the initialization command above again. It adds cascading deletion to the two
+foreign keys without reloading existing students.

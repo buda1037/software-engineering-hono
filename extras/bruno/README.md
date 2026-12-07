@@ -66,3 +66,10 @@ the local server. Combine the files again after creating new certificates.
    an empty body. The other update requests check the error cases.
 
 Reload the database again before repeating the successful update.
+
+## Delete a student
+
+Create a test student with **REST > Create > New student**. Copy the ID from
+the `Location` response header into the path parameter of **REST > Delete >
+Delete student** and send it as admin. Both the first DELETE and a repeat
+return `204`. A GET for the deleted ID returns `404`.
