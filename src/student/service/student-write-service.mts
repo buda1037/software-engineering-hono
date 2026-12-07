@@ -106,3 +106,8 @@ export const update = async (id: number, student: StudentUpdate, version: number
         throw toUniqueValueError(error) ?? error;
     }
 };
+
+export const deleteFn = async (id: number) => {
+    const { db } = await import('../../config/db.mts');
+    await db.delete(studentTable).where(eq(studentTable.id, id));
+};
