@@ -24,5 +24,9 @@ EXPOSE 3000
 LABEL org.opencontainers.image.title="software-engineering-hono" \
       org.opencontainers.image.description="REST server for students with Hono" \
       org.opencontainers.image.licenses="GPL-3.0-or-later"
+# There is no shell or curl, so Node asks the readiness endpoint. While the
+# server starts, Docker checks every two seconds.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --start-interval=2s \
+    CMD ["node", "src/admin/health-check.mts"]
 # Node runs the TypeScript files directly, so there is no build step.
 ENTRYPOINT ["node", "src/index.mts"]
