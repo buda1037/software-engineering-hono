@@ -1,0 +1,20 @@
+@startuml
+actor Benutzer
+participant "Student-Router" as Router
+participant "Tokenprüfung" as Auth
+participant "Student-Service" as Service
+database PostgreSQL
+Benutzer -> Router : GET /rest/1 mit Token
+Router -> Auth : Token und Rolle prüfen
+Auth --> Router : Benutzer und Rollen
+Router -> Service : findById(1)
+Service -> PostgreSQL : Student, Adresse und Prüfungen laden
+PostgreSQL --> Service : Daten und Version
+Service --> Router : Student und Version
+Router -> Router : Zugriff auf Datensatz prüfen
+alt If-None-Match entspricht dem ETag
+  Router --> Benutzer : 304
+else Daten erforderlich
+  Router --> Benutzer : 200, Student und ETag
+end
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+left to right direction
+actor Admin
+actor Student
+rectangle "Studentenverwaltung" {
+  usecase "Token anfordern" as Login
+  usecase "Studenten suchen" as Search
+  usecase "Eigene Daten lesen" as Own
+  usecase "Studenten verwalten" as Write
+  usecase "Datei hochladen" as Upload
+  usecase "Datei herunterladen" as Download
+}
+Admin -- Login
+Admin -- Search
+Admin -- Write
+Admin -- Upload
+Admin -- Download
+Student -- Login
+Student -- Own
+Student -- Download
+@enduml

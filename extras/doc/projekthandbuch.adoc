@@ -1,0 +1,133 @@
+= Projekthandbuch der Studentenverwaltung
+:lang: de
+:toc: left
+:sectnums:
+
+== Der Applikationsserver
+
+=== Überblick
+
+Die Studentenverwaltung stellt eine REST-API mit Hono bereit. `src/index.mts`
+startet den HTTPS-Server mit HTTP/2 und TLS 1.3. `src/app.mts` verbindet Router,
+Middleware und Fehlerbehandlung. Die Einstellungen stehen in `config.toml`.
+Zugangsdaten kommen aus der lokalen Umgebung.
+
+Bruno ruft die API auf. Hono prüft die Zugriffstokens mit den öffentlichen
+Schlüsseln von Keycloak. Die Services lesen und schreiben die Daten mit Drizzle
+in PostgreSQL. Bei aktiviertem Mailversand sendet der Schreibservice nach dem
+Anlegen eine Benachrichtigung, die lokal in Mailpit sichtbar ist.
+
+.Anwendungsfälle
+image::use-cases.svg[Anwendungsfälle der Studentenverwaltung]
+
+.Komponenten
+image::komponenten.svg[Komponenten des Applikationsservers]
+
+=== REST-Schnittstelle
+
+Geschützte Anfragen enthalten `Authorization: Bearer <token>`. Ein fehlender
+oder ungültiger Token ergibt 401. Eine fehlende Berechtigung ergibt 403. Fehler
+liefert die API als `application/problem+json`.
+
+[cols="2,1,3",options="header"]
+|===
+|Methode und Pfad |Zugriff |Verhalten
+
+|`QUERY /auth/token`
+|Anmeldedaten
+|Gibt bei gültigem Benutzernamen und Passwort einen Keycloak-Token zurück.
+
+|`GET /rest`
+|Admin
+|Filtert nach `last_name`, `email` und `study_program`. `page` beginnt bei 1.
+`size` ist standardmäßig 5 und höchstens 100. Die Antwort enthält die Seite
+und die Gesamtzahl der Treffer.
+
+|`GET /rest/:id`
+|Admin oder eigener Datensatz
+|Liefert den Studenten mit Adresse, Prüfungsergebnissen und `ETag`.
+Ein passendes `If-None-Match` ergibt 304 ohne Antwortinhalt.
+
+|`POST /rest`
+|Admin
+|Legt einen Studenten mit Adresse und Prüfungsergebnissen an. Die Antwort
+ist 201 mit der URL des neuen Datensatzes in `Location`.
+
+|`PUT /rest/:id`
+|Admin
+|Ändert die Stammdaten. Fehlendes `If-Match` ergibt 428, eine veraltete
+oder ungültige Version 412. Bei Erfolg liefert die API 204 und den neuen `ETag`.
+
+|`DELETE /rest/:id`
+|Admin
+|Löscht den Studenten mit den zugehörigen Daten. Auch eine unbekannte ID
+ergibt 204.
+
+|`POST /rest/:id`
+|Admin
+|Speichert oder ersetzt eine Datei im Multipart-Feld `file`. Zulässig ist
+eine Datei bis 10 MiB. Bei Erfolg liefert die API 204 mit `Location`.
+
+|`GET /rest/file/:id`
+|Admin oder eigener Datensatz
+|Liefert die Datei als Anhang mit ihrem Medientyp. Fehlt die Datei, ergibt
+der Abruf 404, sofern der Benutzer den Datensatz lesen darf.
+
+|`QUERY /dev/db_populate`
+|Admin in Entwicklung und Test
+|Lädt die lokale Beispieldatenbank neu.
+|===
+
+.Lese-Router
+image::student-router.svg[Lese-Routen und zugehörige Services]
+
+.Schreibrouter
+image::student-write-router.svg[Schreib-Routen und zugehörige Services]
+
+.Beispielablauf für den Abruf eines Studenten
+image::sequenzdiagramm.svg[Token prüfen und Student aus PostgreSQL abrufen]
+
+=== Geschäftslogik
+
+Der Leseservice übersetzt die Suchfilter in SQL-Bedingungen. PostgreSQL liefert
+die angeforderte Seite in der Reihenfolge der Studenten-ID. Eine separate
+Zählabfrage ermittelt die Gesamtzahl. Der Service formt die Daten für die
+REST-Antwort um.
+
+Der Schreibservice prüft mit Zod validierte Eingaben weiter in der Datenbank.
+Beim Anlegen speichert er Student, Adresse und Prüfungsergebnisse in einer
+Transaktion. Doppelte Matrikelnummern, Benutzernamen oder E-Mail-Adressen
+führen zu 422. Ein Mailfehler nach erfolgreichem Speichern ändert das Ergebnis
+des Anlegens nicht.
+
+Beim Ändern entscheidet PostgreSQL anhand von ID und Version im selben
+`UPDATE`, ob die Anfrage noch aktuell ist. Dadurch kann von zwei Änderungen
+auf Grundlage derselben Version nur eine erfolgreich sein. Der Datei-Service
+speichert beim Upload eine Binärdatei oder ersetzt die vorhandene Datei in
+einem Datenbankbefehl.
+
+.Services
+image::student-services.svg[Student-Service, Schreibservice und Datei-Service]
+
+=== Datenmodell
+
+`student` enthält die Stammdaten und die Versionsnummer. `address` und
+`student_file` können jeweils höchstens einmal pro Student vorkommen.
+`exam_result` kann mehrere Ergebnisse enthalten. Adresse, Prüfungen und Datei
+werden beim Löschen des Studenten über Fremdschlüssel mit Löschkaskade entfernt.
+
+.ER-Diagramm
+image::ER-Diagramm.svg[Student mit Adresse, Prüfungsergebnissen und Datei]
+
+== Programmierrichtlinien
+
+* TypeScript-Module verwenden `.mts`. `app.mts` baut die Anwendung auf,
+  `index.mts` startet den Server.
+* Router behandeln HTTP, Eingaben und Rollen. Services lesen und schreiben
+  Daten. REST-Daten werden an der Schnittstelle aufbereitet.
+* Unit-Tests mit `.test.mts` laufen mit `pnpm test`. Die Integrationstests
+  verwenden Axios und laufen mit `pnpm run test:integration`.
+* Vor dem Pull Request Formatierung, Lint und Typen mit `pnpm run fmt:check`,
+  `pnpm run lint` und `pnpm run tsc` prüfen. PR-Titel folgen Conventional Commits.
+* Passwörter, private Schlüssel und lokale Zugangsdaten bleiben außerhalb
+  des Repositorys.
