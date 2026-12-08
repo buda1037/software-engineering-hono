@@ -1,7 +1,16 @@
 // Copyright (C) 2026 - present The software-engineering-hono authors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { date, index, integer, numeric, pgSchema, text, unique } from 'drizzle-orm/pg-core';
+import {
+    customType,
+    date,
+    index,
+    integer,
+    numeric,
+    pgSchema,
+    text,
+    unique,
+} from 'drizzle-orm/pg-core';
 
 export const studentSchema = pgSchema('student');
 export const gender = studentSchema.enum('gender', ['MALE', 'FEMALE', 'DIVERSE']);
@@ -66,3 +75,12 @@ export const examResultTable = studentSchema.table(
     },
     (table) => [index('exam_result_student_id_idx').on(table.studentId)],
 );
+
+export const studentFileTable = studentSchema.table('student_file', {
+    studentId: integer('student_id')
+        .primaryKey()
+        .references(() => studentTable.id, { onDelete: 'cascade' }),
+    filename: text().notNull(),
+    mimetype: text().notNull(),
+    data: customType<{ data: Buffer }>({ dataType: () => 'bytea' })().notNull(),
+});

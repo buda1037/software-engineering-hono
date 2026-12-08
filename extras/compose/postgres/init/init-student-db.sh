@@ -24,4 +24,5 @@ SELECT to_regclass('student.student') IS NOT NULL AS initialized \gset
 SET ROLE student;
 \i /init/student/sql/add-version.sql
 \i /init/student/sql/add-delete-cascade.sql
+\i /init/student/sql/create-student-file.sql
 SQL
