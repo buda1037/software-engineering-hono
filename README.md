@@ -176,6 +176,26 @@ new certificates and dummy passwords. To download the PostgreSQL and Keycloak
 images, it signs in to `dhi.io` with the repository secrets `DOCKER_USERNAME`
 and `DOCKER_TOKEN`, a read-only Docker access token.
 
+## Load test
+
+```sh
+pnpm run test:load
+```
+
+The command runs [k6](https://grafana.com/docs/k6/latest/) in Docker against
+the server at `https://localhost:3000`, so k6 does not need to be installed.
+Like the integration tests, it needs the running server with `NODE_ENV` set to
+`development` or `test`, the local database and Keycloak. The test logs in as
+`admin` and reloads the database from the CSV files. Then up to 50 users read
+students by ID, also with `If-None-Match`, search them and create new ones.
+Their number grows for 10 seconds, stays for 20 and drops again.
+
+At the end, k6 shows the response times in `http_req_duration` and the failed
+requests in `http_req_failed`. The command fails if more than 1% of the
+requests or checks fail. Debug logging slows the server down, so set
+`level = "info"` in `config.toml` for realistic times. With k6 installed,
+`k6 run test/load/script.ts` runs the same test.
+
 ## Dependency checks
 
 Run `pnpm outdated` before updating dependencies. It shows which packages
