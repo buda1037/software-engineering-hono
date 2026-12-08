@@ -73,3 +73,16 @@ Create a test student with **REST > Create > New student**. Copy the ID from
 the `Location` response header into the path parameter of **REST > Delete >
 Delete student** and send it as admin. Both the first DELETE and a repeat
 return `204`. A GET for the deleted ID returns `404`.
+
+## Upload and download a file
+
+For an existing local database, run the PostgreSQL initialization command again
+to add the file table. In Bruno open **REST > Files > Upload file**, select a
+small local file in the multipart field `file`, and send the request as admin.
+**Download file** reads the result for the same student ID.
+
+To test replacement, send **Upload file** a second time with a different file.
+For the error requests, choose both files in **Upload two files**, a file larger
+than 10 MiB in **Upload oversized file**, or a small file in **Upload to
+unknown ID**. Once ID 1 has a file, **As student > Download own file** works
+with the student token. Uploading with that token returns `403`.

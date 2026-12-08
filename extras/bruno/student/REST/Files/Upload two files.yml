@@ -1,0 +1,34 @@
+info:
+  name: "Upload two files"
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "1"
+      type: path
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+      - name: second
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
