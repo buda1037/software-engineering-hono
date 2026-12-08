@@ -73,6 +73,15 @@ eine Datei bis 10 MiB. Bei Erfolg liefert die API 204 mit `Location`.
 |Liefert die Datei als Anhang mit ihrem Medientyp. Fehlt die Datei, ergibt
 der Abruf 404, sofern der Benutzer den Datensatz lesen darf.
 
+|`GET /health/liveness`
+|Ohne Token
+|Liefert `{ "status": "up" }`, solange der Server läuft.
+
+|`GET /health/readiness`
+|Ohne Token
+|Prüft zusätzlich die Datenbank. Ist sie nicht erreichbar, liefert die API
+503 mit `{ "status": "down" }`. Docker nutzt diesen Endpunkt als Health Check.
+
 |`QUERY /dev/db_populate`
 |Admin in Entwicklung und Test
 |Lädt die lokale Beispieldatenbank neu.
