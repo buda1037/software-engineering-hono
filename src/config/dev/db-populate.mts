@@ -26,11 +26,12 @@ export const populate = async (): Promise<void> => {
         throw new Error('Set DB_ADMIN_PASSWORD in the local .env file.');
     }
 
-    const [dropTable, createTable, copyCsv, addVersion] = await Promise.all([
+    const [dropTable, createTable, copyCsv, addVersion, createStudentFile] = await Promise.all([
         readSql('drop-table.sql'),
         readSql('create-table.sql'),
         readSql('copy-csv.sql'),
         readSql('add-version.sql'),
+        readSql('create-student-file.sql'),
     ]);
 
     const { host, port, admin, database, cert, user } = config.db;
@@ -55,7 +56,7 @@ export const populate = async (): Promise<void> => {
             await tx.execute(sql`SET LOCAL ROLE ${sql.identifier(user)}`);
             await tx.execute(sql`SET LOCAL search_path TO ${sql.identifier(user)}`);
             await tx.execute(sql.raw(dropTable));
-            await tx.execute(sql.raw(createTable));
+            await tx.execute(sql.raw(createTable + createStudentFile));
             await tx.execute(sql`RESET ROLE`);
             await tx.execute(sql.raw(copyCsv));
             // The CSV files have no version column, so add it after loading them.

@@ -25,3 +25,6 @@ password.txt
 # Local passwords and TLS files for PostgreSQL and Keycloak
 /extras/compose/postgres/.local/
 /extras/compose/keycloak/.local/
+
+# Generated project manual
+/extras/doc/html/

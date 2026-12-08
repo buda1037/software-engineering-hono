@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+allowmixing
+class StudentService {
+  find(search, pageable)
+  findById(id)
+}
+class StudentWriteService {
+  create(student)
+  update(id, student, version)
+  deleteFn(id)
+}
+class StudentFileService {
+  saveFile(id, file)
+  findFileByStudentId(id)
+}
+database PostgreSQL
+component "Mailversand" as Mail
+StudentService --> PostgreSQL
+StudentWriteService --> PostgreSQL
+StudentFileService --> PostgreSQL
+StudentWriteService --> Mail : nach dem Anlegen
+@enduml

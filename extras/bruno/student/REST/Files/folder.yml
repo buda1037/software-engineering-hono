@@ -1,0 +1,11 @@
+info:
+  name: "Files"
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit
+
+docs:
+  content: "Select a local test file in the multipart field before sending Upload file."
+  type: text/markdown

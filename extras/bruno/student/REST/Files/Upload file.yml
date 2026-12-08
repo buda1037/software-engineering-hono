@@ -1,0 +1,31 @@
+info:
+  name: "Upload file"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "1"
+      type: path
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
