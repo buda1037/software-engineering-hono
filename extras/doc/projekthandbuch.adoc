@@ -135,7 +135,9 @@ image::ER-Diagramm.svg[Student mit Adresse, Prüfungsergebnissen und Datei]
 * Router behandeln HTTP, Eingaben und Rollen. Services lesen und schreiben
   Daten. REST-Daten werden an der Schnittstelle aufbereitet.
 * Unit-Tests mit `.test.mts` laufen mit `pnpm test`. Die Integrationstests
-  verwenden Axios und laufen mit `pnpm run test:integration`.
+  verwenden Axios und laufen mit `pnpm run test:integration`. Der Lasttest
+  mit k6 läuft mit `pnpm run test:load`. Sein Skript endet auf `.ts`, weil k6
+  die Typen nur aus `.ts`-Dateien entfernt.
 * Vor dem Pull Request Formatierung, Lint und Typen mit `pnpm run fmt:check`,
   `pnpm run lint` und `pnpm run tsc` prüfen. PR-Titel folgen Conventional Commits.
 * Passwörter, private Schlüssel und lokale Zugangsdaten bleiben außerhalb
