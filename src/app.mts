@@ -22,6 +22,7 @@ import { router } from './student/router/student-router.mts';
 import { router as writeRouter } from './student/router/student-write-router.mts';
 import { router as authRouter } from './security/auth-router.mts';
 import { router as devRouter } from './config/dev/dev-router.mts';
+import { router as healthRouter } from './admin/health-router.mts';
 
 export const app = new Hono();
 
@@ -40,6 +41,7 @@ if (config.log.level === 'debug') {
 app.route('/rest', router);
 app.route('/rest', writeRouter);
 app.route('/auth', authRouter);
+app.route('/health', healthRouter);
 app.route('/prometheus', prometheusRouter);
 
 // Development and test only
