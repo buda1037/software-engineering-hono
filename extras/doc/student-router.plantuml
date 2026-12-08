@@ -1,0 +1,14 @@
+@startuml
+!pragma layout smetana
+left to right direction
+rectangle "Student-Router" {
+  usecase "GET /rest" as Search
+  usecase "GET /rest/:id" as Read
+  usecase "GET /rest/file/:id" as File
+}
+component "Student-Service" as StudentService
+component "Datei-Service" as FileService
+Search --> StudentService : find
+Read --> StudentService : findById
+File --> FileService : findFileByStudentId
+@enduml

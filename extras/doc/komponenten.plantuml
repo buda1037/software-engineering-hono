@@ -1,0 +1,15 @@
+@startuml
+!pragma layout smetana
+left to right direction
+component "Bruno" as Bruno
+component "Hono API" as Hono
+component "Studenten-Services" as Services
+component Keycloak
+database PostgreSQL
+component Mailpit
+Bruno --> Hono : HTTPS
+Hono --> Keycloak : Token und öffentliche Schlüssel
+Hono --> Services
+Services --> PostgreSQL : Drizzle
+Services --> Mailpit : SMTP
+@enduml

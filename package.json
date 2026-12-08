@@ -14,6 +14,7 @@
     "test:integration": "vitest run --project integration",
     "sonar": "node scripts/sonar-scanner.mts",
     "dependency-check": "node scripts/dependency-check.mts",
+    "asciidoctor": "node scripts/asciidoctor.mts",
     "tsc": "tsc"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@asciidoctor/core": "4.2.1",
     "@tsconfig/node-ts": "23.6.5",
     "@tsconfig/node26": "26.0.2",
     "@tsconfig/strictest": "2.0.9",

@@ -222,3 +222,17 @@ and open a pull request with a Conventional Commits title such as
 ## SonarQube
 
 See the [local SonarQube setup](extras/compose/sonarqube/README.md) to start the container and analyze the project.
+
+## Project manual
+
+The [AsciiDoc project manual](extras/doc/projekthandbuch.adoc) describes the
+architecture, API, services and data model. With Java and a local PlantUML
+JAR, build the HTML and its diagrams from the repository root:
+
+```powershell
+pnpm run asciidoctor "C:/path/to/plantuml.jar"
+```
+
+Open `extras/doc/html/projekthandbuch.html`. The JAR shipped with the
+PlantUML VS Code extension also works. Set `PLANTUML_JAR` to its path if
+you want to run the command without passing the path each time.

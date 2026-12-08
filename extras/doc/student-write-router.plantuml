@@ -1,0 +1,16 @@
+@startuml
+!pragma layout smetana
+left to right direction
+rectangle "Schreibrouter (Admin)" {
+  usecase "POST /rest" as Create
+  usecase "PUT /rest/:id" as Update
+  usecase "DELETE /rest/:id" as Delete
+  usecase "POST /rest/:id" as Upload
+}
+component "Schreibservice" as WriteService
+component "Datei-Service" as FileService
+Create --> WriteService : create
+Update --> WriteService : update
+Delete --> WriteService : deleteFn
+Upload --> FileService : saveFile
+@enduml
