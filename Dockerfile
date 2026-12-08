@@ -5,7 +5,7 @@ ARG NODE_VERSION=26.13.0
 
 # Installs the production dependencies. pg needs no native build.
 FROM node:${NODE_VERSION}-trixie-slim AS dependencies
-ARG PNPM_VERSION=12.23.0
+ARG PNPM_VERSION=12.26.0
 WORKDIR /opt/app
 RUN npm install --global pnpm@${PNPM_VERSION}
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

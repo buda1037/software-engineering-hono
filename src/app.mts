@@ -3,6 +3,8 @@
 
 import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
+import { trackMetrics } from './monitoring/prometheus-metrics.mts';
+import { router as prometheusRouter } from './monitoring/prometheus-router.mts';
 import { UniqueValueError } from './student/service/errors.mts';
 import { ZodError } from 'zod';
 import { compress } from 'hono/compress';
@@ -25,6 +27,7 @@ export const app = new Hono();
 
 const logger = getLogger('app');
 
+app.use(trackMetrics);
 app.use(secureHeaders({ xFrameOptions: 'SAMEORIGIN', xXssProtection: false }), cors(corsOptions));
 
 // Keep the detail ETag usable in If-Match.
@@ -37,6 +40,7 @@ if (config.log.level === 'debug') {
 app.route('/rest', router);
 app.route('/rest', writeRouter);
 app.route('/auth', authRouter);
+app.route('/prometheus', prometheusRouter);
 
 // Development and test only
 if (canPopulate) {
