@@ -7,7 +7,7 @@ server reads students from PostgreSQL at `GET /rest`.
 
 - Git and VS Code with the recommended workspace extensions
 - Node.js 26.13.0 or a newer release in the 26.x series
-- pnpm 12.23.0, as specified in `package.json`
+- pnpm 12.26.0, as specified in `package.json`
 - OpenSSL 3 for generating a local development certificate
 
 ## Set up the project
@@ -236,3 +236,8 @@ pnpm run asciidoctor "C:/path/to/plantuml.jar"
 Open `extras/doc/html/projekthandbuch.html`. The JAR shipped with the
 PlantUML VS Code extension also works. Set `PLANTUML_JAR` to its path if
 you want to run the command without passing the path each time.
+
+## Monitoring
+
+See the [Prometheus and Grafana setup](extras/compose/prometheus-grafana/README.md) for
+the metrics endpoint, local Compose command and dashboard.

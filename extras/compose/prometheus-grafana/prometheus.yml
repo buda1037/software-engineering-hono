@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: student
+    scheme: https
+    metrics_path: /prometheus
+    tls_config:
+      ca_file: /etc/prometheus/app-ca.crt
+      server_name: localhost
+    static_configs:
+      - targets: ["host.docker.internal:3000"]
