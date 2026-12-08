@@ -8,6 +8,7 @@ import { createPage } from './page.mts';
 import { createPageable } from '../service/pageable.mts';
 import { searchParametersSchema } from '../service/search-parameters.mts';
 import { Hono } from 'hono';
+import { findFileByStudentId } from '../service/student-file-service.mts';
 
 export const router = new Hono();
 
@@ -86,4 +87,29 @@ router.get('/:id', rolesRequired('admin', 'student'), async (c) => {
         return c.body(null, 304);
     }
     return c.json(data);
+});
+
+router.get('/file/:id', rolesRequired('admin', 'student'), async (c) => {
+    const id = c.req.param('id');
+    const idNumber = Number(id);
+    if (!/^\d+$/u.test(id) || idNumber < 1 || idNumber > 2_147_483_647) {
+        return c.notFound();
+    }
+
+    const student = await findFileByStudentId(idNumber);
+    const { username, roles } = c.get('user');
+    if (!roles.includes('admin') && (student === undefined || student.username !== username)) {
+        throw new HTTPException(403);
+    }
+    const file = student?.file;
+    if (file === undefined || file === null) {
+        return c.notFound();
+    }
+
+    return c.body(new Uint8Array(file.data), {
+        headers: {
+            'Content-Type': file.mimetype,
+            'Content-Disposition': 'attachment',
+        },
+    });
 });

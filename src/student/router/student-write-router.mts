@@ -3,6 +3,8 @@
 
 import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { saveFile } from '../service/student-file-service.mts';
 import { create, deleteFn, update } from '../service/student-write-service.mts';
 import { rolesRequired } from '../../security/roles-required.mts';
 import { studentCreateSchema, studentUpdateSchema } from '../service/student-create.mts';
@@ -71,3 +73,43 @@ router.delete('/:id', rolesRequired('admin'), async (c) => {
     }
     return c.body(null, 204);
 });
+
+const maxFileSize = 10 * 1024 * 1024;
+
+router.post(
+    '/:id',
+    rolesRequired('admin'),
+    bodyLimit({
+        // The multipart envelope needs a little space in addition to the file.
+        maxSize: maxFileSize + 64 * 1024,
+        onError: () => {
+            throw new HTTPException(400);
+        },
+    }),
+    async (c) => {
+        const id = c.req.param('id');
+        const idNumber = Number(id);
+        if (!/^\d+$/u.test(id) || idNumber < 1 || idNumber > 2_147_483_647) {
+            return c.notFound();
+        }
+
+        let form: FormData;
+        try {
+            form = await c.req.formData();
+        } catch {
+            throw new HTTPException(400);
+        }
+
+        const file = form.get('file');
+        const files = [...form.values()].filter((value) => value instanceof File);
+        if (!(file instanceof File) || files.length !== 1 || file.size > maxFileSize) {
+            throw new HTTPException(400);
+        }
+        if (!(await saveFile(idNumber, file))) {
+            return c.notFound();
+        }
+
+        const location = new URL('/rest/file/' + idNumber, c.req.url);
+        return c.body(null, 204, { Location: location.href });
+    },
+);
