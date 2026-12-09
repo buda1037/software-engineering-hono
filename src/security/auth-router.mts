@@ -15,14 +15,7 @@ export const router = new Hono();
 
 // Missing or invalid login data returns 401, like a wrong password.
 router.query('/token', async (c) => {
-    let body: unknown;
-    try {
-        body = await c.req.json();
-    } catch {
-        throw new HTTPException(401);
-    }
-
-    const login = loginSchema.safeParse(body);
+    const login = loginSchema.safeParse(await c.req.json().catch(() => undefined));
     if (!login.success) {
         throw new HTTPException(401);
     }

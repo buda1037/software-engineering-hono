@@ -16,6 +16,9 @@ const logger = getLogger('keycloak');
 const tokenResponseSchema = z.looseObject({ access_token: z.string().min(1) });
 export type TokenResponse = z.infer<typeof tokenResponseSchema>;
 
+// Only Keycloak's error code is logged, because it never contains secrets.
+const errorResponseSchema = z.object({ error: z.string() });
+
 // Never log the request body: it contains the password and the client secret.
 export const requestToken = async (username: string, password: string): Promise<TokenResponse> => {
     const body = new URLSearchParams({
@@ -26,20 +29,17 @@ export const requestToken = async (username: string, password: string): Promise<
         password,
     });
 
-    let response: Response;
-    try {
-        response = await fetch(tokenUrl, {
-            method: 'POST',
-            body,
-            signal: AbortSignal.timeout(timeoutMs),
-        });
-    } catch (error) {
-        logger.warn({ reason: reasonOf(error) }, 'Keycloak is not available');
-        throw new HTTPException(503, { cause: error });
-    }
+    const signal = AbortSignal.timeout(timeoutMs);
+    const response = await fetch(tokenUrl, { method: 'POST', body, signal }).catch(
+        (error: unknown) => {
+            logger.warn({ reason: reasonOf(error) }, 'Keycloak is not available');
+            throw new HTTPException(503, { cause: error });
+        },
+    );
 
+    const json: unknown = await response.json().catch(() => undefined);
     if (response.ok) {
-        const token = tokenResponseSchema.safeParse(await response.json().catch(() => undefined));
+        const token = tokenResponseSchema.safeParse(json);
         if (token.success) {
             return token.data;
         }
@@ -48,12 +48,12 @@ export const requestToken = async (username: string, password: string): Promise<
         throw new HTTPException(503);
     }
 
-    const keycloakError = await readError(response);
     // Keycloak answers 400 (invalid_grant) for a wrong username or password.
     if (response.status === 400) {
         throw new HTTPException(401);
     }
 
+    const keycloakError = errorResponseSchema.safeParse(json).data?.error;
     if (response.status >= 500) {
         logger.warn({ status: response.status, keycloakError }, 'Keycloak is not available');
         throw new HTTPException(503);
@@ -72,18 +72,4 @@ const reasonOf = (error: unknown) => {
     }
 
     return 'unknown';
-};
-
-// Only the error code, which never contains secrets
-const readError = async (response: Response) => {
-    try {
-        const data: unknown = await response.json();
-        if (typeof data === 'object' && data !== null && 'error' in data) {
-            return String(data.error);
-        }
-    } catch {
-        // Not JSON
-    }
-
-    return undefined;
 };
