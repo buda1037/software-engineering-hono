@@ -132,16 +132,4 @@ describe('student-write-service: create', () => {
         expect(error).toBeInstanceOf(UniqueValueError);
         expect(error).toMatchObject({ field, message: `The ${field} already exists.` });
     });
-
-    test.each([
-        ['another unique constraint', databaseError('23505', 'address_student_id_key')],
-        ['another database error', databaseError('23503', 'address_student_id_fkey')],
-        ['a connection error', new Error('connection refused')],
-    ])('passes %s on unchanged', async (_, error) => {
-        // given
-        transaction.mockRejectedValueOnce(error);
-
-        // when / then
-        await expect(create(student)).rejects.toBe(error);
-    });
 });

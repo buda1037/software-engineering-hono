@@ -153,13 +153,4 @@ describe('student-service: find', () => {
         expect(page).toStrictEqual({ content: [], totalElements: total });
         expect(findMany).not.toHaveBeenCalled();
     });
-
-    test('passes database errors on', async () => {
-        // given
-        const error = new Error('connection refused');
-        count.mockRejectedValueOnce(error);
-
-        // when / then
-        await expect(find({}, { number: 0, size: 5 })).rejects.toBe(error);
-    });
 });

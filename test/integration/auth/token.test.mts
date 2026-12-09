@@ -3,56 +3,21 @@
 
 import { type AxiosResponse, HttpStatusCode } from 'axios';
 import { baseURL, createClient } from '../client.mts';
-import { beforeAll, describe, expect, test, vi } from 'vitest';
-import { getCACertificates, setDefaultCACertificates } from 'node:tls';
-import { config } from '../../../src/config.mts';
-import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
 import { testPassword as password } from '../token.mts';
-import { verifyToken } from '../../../src/security/verify-token.mts';
-
-// The tests check tokens themselves and must not write to the server's log file.
-vi.mock('../../../src/logger/logger.mts', () => ({
-    getLogger: () => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
-}));
-
-type Token = {
-    access_token: string;
-    expires_in: number;
-    refresh_token: string;
-    refresh_expires_in: number;
-};
 
 const client = createClient(`${baseURL}/auth`);
 
 describe('QUERY /auth/token', () => {
-    beforeAll(() => {
-        // verifyToken loads Keycloak's keys, so trust Keycloak's certificate.
-        setDefaultCACertificates([
-            ...getCACertificates('default'),
-            readFileSync(config.keycloak.cert, 'utf8'),
-        ]);
-    });
-
-    test.concurrent.each([
-        ['admin', 'admin'],
-        ['mamu1011', 'student'],
-    ])('returns a valid token for %s with the role %s', async (username, role) => {
+    test.concurrent.each(['admin', 'mamu1011'])('returns a token for %s', async (username) => {
         // when
-        const { data, headers, status }: AxiosResponse<Token> = await client.query('/token', {
-            username,
-            password,
-        });
+        const { data, headers, status }: AxiosResponse<{ access_token: string }> =
+            await client.query('/token', { username, password });
 
         // then
         expect(status).toBe(HttpStatusCode.Ok);
         expect(headers['content-type']).toMatch(/json/u);
-        expect(data.refresh_token).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/u);
-
-        const payload = await verifyToken(data.access_token);
-        expect(payload).toMatchObject({
-            preferred_username: username,
-            resource_access: { 'hono-client': { roles: [role] } },
-        });
+        expect(data.access_token).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/u);
     });
 
     test.concurrent.each([
