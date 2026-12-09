@@ -17,21 +17,13 @@ export type ProblemDetails = {
 export const createProblemDetails = (
     c: Context,
     status: ContentfulStatusCode,
-    { detail, errors }: { detail?: string; errors?: unknown[] } = {},
+    extra: Pick<ProblemDetails, 'detail' | 'errors'> = {},
 ): Response => {
     const problem: ProblemDetails = {
         type: 'about:blank',
         title: STATUS_CODES[status] ?? 'Error',
         status,
+        ...extra,
     };
-    if (detail !== undefined) {
-        problem.detail = detail;
-    }
-    if (errors !== undefined) {
-        problem.errors = errors;
-    }
-
-    const response = c.json(problem, status);
-    response.headers.set('Content-Type', 'application/problem+json');
-    return response;
+    return c.json(problem, status, { 'Content-Type': 'application/problem+json' });
 };

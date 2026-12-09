@@ -29,15 +29,8 @@ const invalidTokenCodes = new Set([
 
 // Checks the signature, issuer, audience and expiry of an access token.
 export const verifyToken = async (token: string): Promise<JWTPayload> => {
-    let payload: JWTPayload;
-    try {
-        ({ payload } = await jwtVerify(token, keys, {
-            issuer,
-            audience,
-            algorithms: ['RS256'],
-            requiredClaims: ['exp'],
-        }));
-    } catch (error) {
+    const options = { issuer, audience, algorithms: ['RS256'], requiredClaims: ['exp'] };
+    const { payload } = await jwtVerify(token, keys, options).catch((error: unknown) => {
         if (error instanceof JOSEError && invalidTokenCodes.has(error.code)) {
             throw new HTTPException(401, { cause: error });
         }
@@ -45,7 +38,7 @@ export const verifyToken = async (token: string): Promise<JWTPayload> => {
         const reason = error instanceof JOSEError ? error.code : String(error);
         logger.warn({ reason }, 'Cannot load the keys from Keycloak');
         throw new HTTPException(503, { cause: error });
-    }
+    });
 
     // ID tokens have the same issuer and audience, but are no access tokens.
     if (payload['typ'] !== 'Bearer') {

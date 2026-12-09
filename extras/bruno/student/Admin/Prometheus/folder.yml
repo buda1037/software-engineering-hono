@@ -1,0 +1,8 @@
+info:
+  name: Prometheus
+  type: folder
+  seq: 2
+
+docs:
+  content: The metrics that Prometheus collects. Requests are grouped by route, such as /rest/:id.
+  type: text/markdown

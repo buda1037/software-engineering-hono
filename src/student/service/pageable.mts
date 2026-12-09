@@ -5,24 +5,15 @@ import { z } from 'zod';
 
 const positiveInteger = z.string().regex(/^\d+$/u).transform(Number).pipe(z.int().min(1));
 
-const pageableSchema = z.object({
-    page: positiveInteger.default(1),
-    size: positiveInteger.pipe(z.number().max(100)).default(5),
-});
+// The URL counts pages from 1, the page number in the response from 0.
+const pageableSchema = z
+    .object({
+        page: positiveInteger.default(1),
+        size: positiveInteger.pipe(z.number().max(100)).default(5),
+    })
+    .transform(({ page, size }) => ({ number: page - 1, size }));
 
-export type Pageable = {
-    readonly number: number;
-    readonly size: number;
-};
+export type Pageable = z.infer<typeof pageableSchema>;
 
-export const createPageable = (query: {
-    page?: string | undefined;
-    size?: string | undefined;
-}): Pageable | undefined => {
-    const result = pageableSchema.safeParse(query);
-    if (!result.success) {
-        return undefined;
-    }
-
-    return { number: result.data.page - 1, size: result.data.size };
-};
+export const createPageable = (query: { page?: string | undefined; size?: string | undefined }) =>
+    pageableSchema.safeParse(query).data;
