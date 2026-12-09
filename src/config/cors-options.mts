@@ -10,7 +10,8 @@ export const corsOptions = {
     ],
 
     // Access-Control-Allow-Methods
-    allowMethods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+    // QUERY for /auth/token and /dev/db_populate
+    allowMethods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'QUERY'],
 
     // Access-Control-Allow-Headers
     allowHeaders: [
