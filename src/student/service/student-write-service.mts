@@ -16,14 +16,13 @@ const uniqueFields = new Map([
 ]);
 
 // PostgreSQL also reports duplicates that two requests save at the same moment.
-const toUniqueValueError = (error: unknown): UniqueValueError | undefined => {
+const rethrowAsUniqueValueError = (error: unknown): never => {
     const cause = error instanceof Error ? error.cause : undefined;
-    if (!(cause instanceof DatabaseError) || cause.code !== uniqueViolation) {
-        return undefined;
-    }
-
-    const field = uniqueFields.get(cause.constraint ?? '');
-    return field === undefined ? undefined : new UniqueValueError(field);
+    const field =
+        cause instanceof DatabaseError && cause.code === uniqueViolation
+            ? uniqueFields.get(cause.constraint ?? '')
+            : undefined;
+    throw field === undefined ? error : new UniqueValueError(field);
 };
 
 const studentValues = (student: StudentUpdate) => ({
@@ -42,9 +41,8 @@ export const create = async (student: StudentCreate): Promise<number> => {
     const { db } = await import('../../config/db.mts');
     const { address, exam_results: examResults } = student;
 
-    let id: number;
-    try {
-        id = await db.transaction(async (tx) => {
+    const id = await db
+        .transaction(async (tx) => {
             const [row] = await tx
                 .insert(studentTable)
                 .values(studentValues(student))
@@ -75,10 +73,8 @@ export const create = async (student: StudentCreate): Promise<number> => {
             }
 
             return row.id;
-        });
-    } catch (error) {
-        throw toUniqueValueError(error) ?? error;
-    }
+        })
+        .catch(rethrowAsUniqueValueError);
 
     await sendmail('New student', `Student ${id} was created.`);
     return id;
@@ -86,25 +82,22 @@ export const create = async (student: StudentCreate): Promise<number> => {
 
 export const update = async (id: number, student: StudentUpdate, version: number) => {
     const { db } = await import('../../config/db.mts');
-    try {
-        // Checking the version in the UPDATE prevents two writers from using the same version.
-        const [updated] = await db
-            .update(studentTable)
-            .set({ ...studentValues(student), version: sql`${studentTable.version} + 1` })
-            .where(and(eq(studentTable.id, id), eq(studentTable.version, version)))
-            .returning({ version: studentTable.version });
-        if (updated !== undefined) {
-            return updated.version;
-        }
-
-        const existing = await db.query.studentTable.findFirst({
-            where: { id },
-            columns: { id: true },
-        });
-        return existing === undefined ? 'not-found' : 'version-mismatch';
-    } catch (error) {
-        throw toUniqueValueError(error) ?? error;
+    // Checking the version in the UPDATE prevents two writers from using the same version.
+    const [updated] = await db
+        .update(studentTable)
+        .set({ ...studentValues(student), version: sql`${studentTable.version} + 1` })
+        .where(and(eq(studentTable.id, id), eq(studentTable.version, version)))
+        .returning({ version: studentTable.version })
+        .catch(rethrowAsUniqueValueError);
+    if (updated !== undefined) {
+        return updated.version;
     }
+
+    const existing = await db.query.studentTable.findFirst({
+        where: { id },
+        columns: { id: true },
+    });
+    return existing === undefined ? 'not-found' : 'version-mismatch';
 };
 
 export const deleteFn = async (id: number) => {
