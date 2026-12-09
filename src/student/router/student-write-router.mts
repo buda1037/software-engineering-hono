@@ -4,6 +4,7 @@
 import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { parseId } from './parse-id.mts';
 import { saveFile } from '../service/student-file-service.mts';
 import { create, deleteFn, update } from '../service/student-write-service.mts';
 import { rolesRequired } from '../../security/roles-required.mts';
@@ -11,28 +12,24 @@ import { studentCreateSchema, studentUpdateSchema } from '../service/student-cre
 
 export const router = new Hono();
 
-router.post('/', rolesRequired('admin'), async (c) => {
-    let body: unknown;
-    try {
-        body = await c.req.json();
-    } catch {
-        throw new HTTPException(400);
-    }
+// For a body that cannot be read as JSON or as a form
+const badRequest = (): never => {
+    throw new HTTPException(400);
+};
 
+router.post('/', rolesRequired('admin'), async (c) => {
     // Throws a ZodError for invalid data.
-    const student = studentCreateSchema.parse(body);
+    const student = studentCreateSchema.parse(await c.req.json().catch(badRequest));
     const id = await create(student);
 
-    const { origin, pathname } = new URL(c.req.url);
-    c.header('Location', `${origin}${pathname.replace(/\/$/u, '')}/${id}`);
-    return c.body(null, 201);
+    const location = new URL(`/rest/${id}`, c.req.url);
+    return c.body(null, 201, { Location: location.href });
 });
 
 router.put('/:id', rolesRequired('admin'), async (c) => {
     const { req } = c;
-    const id = req.param('id');
-    const idNumber = Number(id);
-    if (!/^\d+$/u.test(id) || idNumber < 1 || idNumber > 2_147_483_647) {
+    const id = parseId(req.param('id'));
+    if (id === undefined) {
         return c.notFound();
     }
 
@@ -46,15 +43,8 @@ router.put('/:id', rolesRequired('admin'), async (c) => {
         throw new HTTPException(412);
     }
 
-    let body: unknown;
-    try {
-        body = await req.json();
-    } catch {
-        throw new HTTPException(400);
-    }
-
-    const student = studentUpdateSchema.parse(body);
-    const updated = await update(idNumber, student, version);
+    const student = studentUpdateSchema.parse(await req.json().catch(badRequest));
+    const updated = await update(id, student, version);
     if (updated === 'not-found') {
         return c.notFound();
     }
@@ -66,10 +56,9 @@ router.put('/:id', rolesRequired('admin'), async (c) => {
 });
 
 router.delete('/:id', rolesRequired('admin'), async (c) => {
-    const id = c.req.param('id');
-    const idNumber = Number(id);
-    if (/^\d+$/u.test(id) && idNumber >= 1 && idNumber <= 2_147_483_647) {
-        await deleteFn(idNumber);
+    const id = parseId(c.req.param('id'));
+    if (id !== undefined) {
+        await deleteFn(id);
     }
     return c.body(null, 204);
 });
@@ -79,37 +68,25 @@ const maxFileSize = 10 * 1024 * 1024;
 router.post(
     '/:id',
     rolesRequired('admin'),
-    bodyLimit({
-        // The multipart envelope needs a little space in addition to the file.
-        maxSize: maxFileSize + 64 * 1024,
-        onError: () => {
-            throw new HTTPException(400);
-        },
-    }),
+    // The multipart envelope needs a little space in addition to the file.
+    bodyLimit({ maxSize: maxFileSize + 64 * 1024, onError: badRequest }),
     async (c) => {
-        const id = c.req.param('id');
-        const idNumber = Number(id);
-        if (!/^\d+$/u.test(id) || idNumber < 1 || idNumber > 2_147_483_647) {
+        const id = parseId(c.req.param('id'));
+        if (id === undefined) {
             return c.notFound();
         }
 
-        let form: FormData;
-        try {
-            form = await c.req.formData();
-        } catch {
-            throw new HTTPException(400);
-        }
-
+        const form = await c.req.formData().catch(badRequest);
         const file = form.get('file');
         const files = [...form.values()].filter((value) => value instanceof File);
         if (!(file instanceof File) || files.length !== 1 || file.size > maxFileSize) {
             throw new HTTPException(400);
         }
-        if (!(await saveFile(idNumber, file))) {
+        if (!(await saveFile(id, file))) {
             return c.notFound();
         }
 
-        const location = new URL('/rest/file/' + idNumber, c.req.url);
+        const location = new URL(`/rest/file/${id}`, c.req.url);
         return c.body(null, 204, { Location: location.href });
     },
 );

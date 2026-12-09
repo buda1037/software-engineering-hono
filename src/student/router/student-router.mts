@@ -6,26 +6,25 @@ import { HTTPException } from 'hono/http-exception';
 import { rolesRequired } from '../../security/roles-required.mts';
 import { createPage } from './page.mts';
 import { createPageable } from '../service/pageable.mts';
+import { parseId } from './parse-id.mts';
 import { searchParametersSchema } from '../service/search-parameters.mts';
 import { Hono } from 'hono';
 import { findFileByStudentId } from '../service/student-file-service.mts';
 
 export const router = new Hono();
 
-const acceptsJson = (accept: string): boolean => {
+// Without an Accept header, the client accepts everything.
+const acceptsJson = (accept = '*/*'): boolean => {
     const ranges = accept
         .toLowerCase()
         .split(',')
-        .map((range) => range.split(';'));
+        .map((range) => range.split(';').map((part) => part.trim()));
 
     // A specific media type takes precedence over a wildcard.
     for (const mediaType of ['application/json', 'application/*', '*/*']) {
-        const match = ranges.find(([type]) => type?.trim() === mediaType);
-        if (match !== undefined) {
-            const quality = match
-                .slice(1)
-                .map((part) => part.trim())
-                .find((part) => part.startsWith('q='));
+        const range = ranges.find(([type]) => type === mediaType);
+        if (range !== undefined) {
+            const quality = range.find((part) => part.startsWith('q='));
             return quality === undefined || Number(quality.slice(2)) > 0;
         }
     }
@@ -35,8 +34,7 @@ const acceptsJson = (accept: string): boolean => {
 
 router.get('/', rolesRequired('admin'), async (c) => {
     const { req } = c;
-    const accept = req.header('Accept') ?? '*/*';
-    if (!acceptsJson(accept)) {
+    if (!acceptsJson(req.header('Accept'))) {
         return c.body(null, 406);
     }
 
@@ -58,18 +56,16 @@ router.get('/', rolesRequired('admin'), async (c) => {
 // Students may only read their own data.
 router.get('/:id', rolesRequired('admin', 'student'), async (c) => {
     const { req } = c;
-    const accept = req.header('Accept') ?? '*/*';
-    if (!acceptsJson(accept)) {
+    if (!acceptsJson(req.header('Accept'))) {
         return c.body(null, 406);
     }
 
-    const id = req.param('id');
-    const idNumber = Number(id);
-    if (!/^\d+$/u.test(id) || idNumber < 1 || idNumber > 2_147_483_647) {
+    const id = parseId(req.param('id'));
+    if (id === undefined) {
         return c.notFound();
     }
 
-    const student = await findById(idNumber);
+    const student = await findById(id);
     const { username, roles } = c.get('user');
     // Also 403 for unknown IDs, so students cannot find out which IDs exist.
     if (!roles.includes('admin') && (student === undefined || student.username !== username)) {
@@ -90,19 +86,18 @@ router.get('/:id', rolesRequired('admin', 'student'), async (c) => {
 });
 
 router.get('/file/:id', rolesRequired('admin', 'student'), async (c) => {
-    const id = c.req.param('id');
-    const idNumber = Number(id);
-    if (!/^\d+$/u.test(id) || idNumber < 1 || idNumber > 2_147_483_647) {
+    const id = parseId(c.req.param('id'));
+    if (id === undefined) {
         return c.notFound();
     }
 
-    const student = await findFileByStudentId(idNumber);
+    const student = await findFileByStudentId(id);
     const { username, roles } = c.get('user');
     if (!roles.includes('admin') && (student === undefined || student.username !== username)) {
         throw new HTTPException(403);
     }
     const file = student?.file;
-    if (file === undefined || file === null) {
+    if (!file) {
         return c.notFound();
     }
 
