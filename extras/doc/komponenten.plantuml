@@ -7,9 +7,13 @@ component "Studenten-Services" as Services
 component Keycloak
 database PostgreSQL
 component Mailpit
+component Prometheus
+component Grafana
 Bruno --> Hono : HTTPS
 Hono --> Keycloak : Token und öffentliche Schlüssel
 Hono --> Services
 Services --> PostgreSQL : Drizzle
 Services --> Mailpit : SMTP
+Prometheus --> Hono : Metriken
+Grafana --> Prometheus
 @enduml

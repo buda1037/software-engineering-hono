@@ -15,7 +15,9 @@ Zugangsdaten kommen aus der lokalen Umgebung.
 Bruno ruft die API auf. Hono prüft die Zugriffstokens mit den öffentlichen
 Schlüsseln von Keycloak. Die Services lesen und schreiben die Daten mit Drizzle
 in PostgreSQL. Bei aktiviertem Mailversand sendet der Schreibservice nach dem
-Anlegen eine Benachrichtigung, die lokal in Mailpit sichtbar ist.
+Anlegen eine Benachrichtigung, die lokal in Mailpit sichtbar ist. Prometheus
+liest die Metriken des Servers, und Grafana zeigt die Anzahl und die
+Antwortzeiten der Anfragen.
 
 .Anwendungsfälle
 image::use-cases.svg[Anwendungsfälle der Studentenverwaltung]
@@ -81,6 +83,11 @@ der Abruf 404, sofern der Benutzer den Datensatz lesen darf.
 |Ohne Token
 |Prüft zusätzlich die Datenbank. Ist sie nicht erreichbar, liefert die API
 503 mit `{ "status": "down" }`. Docker nutzt diesen Endpunkt als Health Check.
+
+|`GET /prometheus`
+|Ohne Token
+|Liefert die Metriken für Prometheus. Die Anfragen sind nach Route gruppiert,
+zum Beispiel `/rest/:id`, sodass keine Studenten-IDs vorkommen.
 
 |`QUERY /dev/db_populate`
 |Admin in Entwicklung und Test
